@@ -4,6 +4,11 @@
 
 Teach a complete beginner enough HTML to build a simple personal profile page without CSS or JavaScript.
 
+## Topic materials
+
+- [Timestamped speaking notes](speaking-notes.md)
+- [Zero-budget video production guide](zero-budget-video-production.md)
+
 By the end, the viewer should understand:
 
 - what HTML does;
@@ -238,4 +243,3 @@ End with:
 
 - Last reviewed: 2026-08-21
 - Confidence: learning
-
