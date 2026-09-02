@@ -32,6 +32,7 @@ Every stage contains:
 | 13 | [Performance, security, and observability](./13-performance-security-observability/README.md) | Measure and harden production services |
 | 14 | [Architecture and senior engineering](./14-architecture-senior-engineering/README.md) | Design boundaries, reliability, and delivery |
 | 15 | [Capstone and interview preparation](./15-capstone-interview-preparation/README.md) | Prove practical and interview readiness |
+| 16 | [Go web frameworks](./16-go-web-frameworks/README.md) | Compare `net/http`, Chi, Gin, Echo, and Fiber responsibly |
 
 ## Suggested pace
 
@@ -66,4 +67,3 @@ You are ready for production Go when you can build and explain the capstone, fin
 - [Go memory model](https://go.dev/ref/mem)
 - [Go release history](https://go.dev/doc/devel/release)
 - [Standard library](https://pkg.go.dev/std)
-
