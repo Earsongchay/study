@@ -33,6 +33,8 @@ Every stage contains:
 | 14 | [Architecture and senior engineering](./14-architecture-senior-engineering/README.md) | Design boundaries, reliability, and delivery |
 | 15 | [Capstone and interview preparation](./15-capstone-interview-preparation/README.md) | Prove practical and interview readiness |
 | 16 | [Go web frameworks](./16-go-web-frameworks/README.md) | Compare `net/http`, Chi, Gin, Echo, and Fiber responsibly |
+| 17 | [`net/http` deep dive](./17-net-http/README.md) | Master Go HTTP servers and clients from first principles |
+| 18 | [Chi deep dive](./18-chi/README.md) | Build modular production APIs with Chi and `net/http` |
 
 ## Suggested pace
 
