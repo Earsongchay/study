@@ -33,6 +33,10 @@ study/
 
 Add a new top-level category only when a subject does not fit an existing one and is large enough to contain several topics.
 
+## Backend courses
+
+- [Spring and Spring Boot: Zero to Production](03-backend/spring-spring-boot/README.md) — bilingual staged lessons, diagrams, exercises, interview checks, and a runnable hexagonal API.
+
 ## Standard topic structure
 
 Use this structure for a topic that grows beyond one note:
