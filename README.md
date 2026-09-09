@@ -37,6 +37,10 @@ Add a new top-level category only when a subject does not fit an existing one an
 
 - [Spring and Spring Boot: Zero to Production](03-backend/spring-spring-boot/README.md) — bilingual staged lessons, diagrams, exercises, interview checks, and a runnable hexagonal API.
 
+## Testing courses
+
+- [Frontend Testing: Vitest, Playwright, Unit, Integration, and E2E](09-testing/frontend-testing/README.md) — staged lessons, practical TypeScript/React examples, framework recipes, CI guidance, runnable code, and interview preparation.
+
 ## Standard topic structure
 
 Use this structure for a topic that grows beyond one note:
