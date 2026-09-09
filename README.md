@@ -36,6 +36,7 @@ Add a new top-level category only when a subject does not fit an existing one an
 ## Backend courses
 
 - [Spring and Spring Boot: Zero to Production](03-backend/spring-spring-boot/README.md) — bilingual staged lessons, diagrams, exercises, interview checks, and a runnable hexagonal API.
+- [RabbitMQ, Redis, and Kafka: From First Principles to Production](03-backend/rabbitmq-redis-kafka/README.md) — 22 staged lessons, comparison guides, production failure patterns, interview scenarios, and a runnable Spring Boot lab.
 
 ## Testing courses
 
