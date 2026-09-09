@@ -57,6 +57,7 @@ Vitest and Playwright do different jobs:
 | 12 | [Coverage, CI, and scale](./12-coverage-ci-and-scale/README.md) | Build a fast PR pipeline and a broader release suite |
 | 13 | [Framework and monorepo recipes](./13-framework-and-monorepo-recipes/README.md) | Adapt the strategy to React, Next.js, Angular, Vue, and pnpm |
 | 14 | [Capstone and interview prep](./14-capstone-and-interview-prep/README.md) | Build and defend a production testing strategy |
+| 15 | [Playwright code cookbook](./15-playwright-code-cookbook/README.md) | Learn Playwright through progressive, copyable code examples |
 
 ## Runnable code
 
