@@ -34,6 +34,7 @@ Do the stages in order. Do not mark a stage complete until you can build its exe
 | 13 | [Senior Angular engineering](./13-senior-angular-engineering/README.md) | Lead decisions, migrations, incidents, and teams |
 | 14 | [Enterprise Angular](./14-enterprise-angular/README.md) | Evaluate monorepos, design systems, and micro-frontends |
 | 15 | [Interview preparation](./15-interview-preparation/README.md) | Explain Angular from beginner through senior system design |
+| 16 | [Angular spec test code cookbook](./16-angular-spec-test-cookbook/README.md) | Write modern Angular 22 unit, component, service, HTTP, router, and DI specs |
 
 ## Suggested pace
 
@@ -63,6 +64,7 @@ Do the stages in order. Do not mark a stage complete until you can build its exe
 | 13 | Not started | |
 | 14 | Not started | |
 | 15 | Not started | |
+| 16 | Not started | |
 
 ## Current baseline
 
