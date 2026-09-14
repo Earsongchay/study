@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+build/
+.env*.local
+*.tsbuildinfo
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

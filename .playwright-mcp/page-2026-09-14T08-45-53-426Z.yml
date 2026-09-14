@@ -1,0 +1,28 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - link "TaskFlow" [ref=e4] [cursor=pointer]:
+      - /url: /
+    - navigation [ref=e5]:
+      - link "Tasks" [ref=e6] [cursor=pointer]:
+        - /url: /tasks
+  - generic [ref=e7]:
+    - heading "Your tasks" [level=1] [ref=e8]
+    - generic [ref=e10]:
+      - textbox "What needs doing?" [ref=e11]
+      - button "Add" [ref=e12]
+    - list [ref=e13]:
+      - listitem [ref=e14]:
+        - generic [ref=e15]:
+          - checkbox "Learn the App Router" [checked] [ref=e16]
+          - generic [ref=e17]: Learn the App Router
+        - button "Delete \"Learn the App Router\"" [ref=e18]: Delete
+      - listitem [ref=e19]:
+        - generic [ref=e20]:
+          - checkbox "Understand Server Components" [ref=e21]
+          - generic [ref=e22]: Understand Server Components
+        - button "Delete \"Understand Server Components\"" [ref=e23]: Delete
+      - listitem [ref=e24]:
+        - generic [ref=e25]:
+          - checkbox "Ship a Server Action" [ref=e26]
+          - generic [ref=e27]: Ship a Server Action
+        - button "Delete \"Ship a Server Action\"" [ref=e28]: Delete
