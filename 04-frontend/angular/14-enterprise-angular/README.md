@@ -14,11 +14,15 @@ A design system combines tokens, accessible components, content standards, docum
 
 Micro-frontends allow independently operating teams to deliver bounded UI capabilities independently. They add runtime duplication, version skew, design inconsistency, routing/auth complexity, observability fragmentation, and distributed failure. Choose them only when organizational independence is real and valuable.
 
+Consider two moments in the same codebase. Before any boundary rule exists, a file in one feature folder can reach directly into another feature's internal module, and the TypeScript compiler accepts it without complaint: the module resolves, types check, the build passes, and the import ships to production. Nothing in that pipeline knows the target module was never meant to be a public contract for another team to depend on. After an enforced boundary rule exists, the identical import fails before code review even starts: a static check rejects it at commit or CI time, forcing the two teams to either expose an intentional public API or accept that the dependency does not belong. The compiler was never wrong; it was simply never asked the organizational question.
+
 ## សេចក្តីពន្យល់ជាភាសាខ្មែរ
 
 Enterprise architecture គ្រប់គ្រងក្រុមច្រើន និង system ដែលរស់យូរ។ បញ្ហាសំខាន់មិនមែន file ច្រើនទេ ប៉ុន្តែ dependency, ownership, compatibility, security និងការកែប្រែឯករាជ្យ។
 
 Monorepo អាចកែ package ច្រើនក្នុង commit មួយ និង share tooling ប៉ុន្តែត្រូវមាន boundary និង CI scaling។ Design system មិនមែន component folder ទេ; វាមាន token, accessibility, docs, version និង governance។ Micro-frontend ជួយ independent team deploy ប៉ុន្តែបង្ក complexity ច្រើន ដូច្នេះប្រើតែពេល organizational need ពិត។
+
+គិតអំពីពេលវេលាពីរផ្សេងគ្នាក្នុង codebase តែមួយ។ មុននឹងមាន boundary rule អនុវត្ត file ក្នុង feature folder មួយអាច import ត្រង់ចូល internal module របស់ feature ផ្សេងទៀត ហើយ TypeScript compiler ទទួលយកដោយគ្មានបញ្ហា៖ module resolve, type check ត្រូវ, build pass ហើយ import នោះចូលដល់ production។ គ្មានអ្វីក្នុង pipeline នោះដឹងថា module គោលដៅមិនដែលមានបំណងធ្វើជា public contract សម្រាប់ team ផ្សេងពឹងផ្អែកនោះទេ។ បន្ទាប់ពី boundary rule ត្រូវបានអនុវត្ត import ដដែលនោះនឹង fail មុន code review ចាប់ផ្តើមផង៖ static check បដិសេធវានៅ commit ឬ CI ដោយបង្ខំឱ្យ team ទាំងពីរ either expose public API ដោយចេតនា ឬ ទទួលស្គាល់ថា dependency នោះមិនត្រូវមាន។ Compiler មិនដែលខុសទេ គ្រាន់តែគ្មាននរណាសួរវាអំពីសំណួរ organizational នេះប៉ុណ្ណោះ។
 
 ## Enterprise topology
 
@@ -50,6 +54,48 @@ Forbidden:
 ```
 
 Enforce this with project tags, lint rules, public APIs, code owners, and CI affected graphs.
+
+## Example: enforcing module boundaries
+
+```json
+// project.json (excerpt) — tag each feature library by owning domain
+{
+  "tags": ["scope:billing"]
+}
+```
+
+```json
+// .eslintrc.json (excerpt)
+{
+  "rules": {
+    "@nx/enforce-module-boundaries": [
+      "error",
+      {
+        "depConstraints": [
+          { "sourceTag": "scope:billing", "onlyDependOnLibsWithTags": ["scope:billing", "scope:shared"] },
+          { "sourceTag": "scope:orders", "onlyDependOnLibsWithTags": ["scope:orders", "scope:shared"] }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```ts
+// Before the rule exists: this compiles and builds cleanly.
+import { OrderInternalsService } from '@app/orders/internal/order-internals.service';
+```
+
+```text
+// After the rule is added, the identical import fails lint instead:
+error  A project tagged with "scope:billing" can only depend on
+projects tagged with "scope:billing" or "scope:shared"
+  @nx/enforce-module-boundaries
+```
+
+- The compiler and bundler only check that types line up and modules resolve; they have no concept of "billing team" versus "orders team," so an architecturally forbidden dependency is invisible to them by design.
+- At enterprise scale, dozens of teams touch one repository; without an enforced rule, boundary violations accumulate silently until a change to orders' internals breaks billing in a way nobody planned for or reviewed.
+- The lint rule turns an organizational agreement — "these two domains stay decoupled" — into something CI rejects automatically, instead of relying on every reviewer remembering and re-litigating the same convention.
 
 ## Micro-frontend decision table
 
@@ -110,6 +156,40 @@ Expose semantic intent rather than arbitrary product colors. A danger button can
 - How do you enforce monorepo boundaries?
 - Why is a design system a product?
 - How do independent deployments remain compatible?
+
+## Check yourself
+
+<details>
+<summary>Q1: In the enterprise topology, which boundary should exist before the deployment boundary, and why does the order matter?</summary>
+
+The domain boundary should exist before the deployment boundary. Splitting capabilities into separately deployed apps before the domain lines are stable just turns messy coupling into distributed messy coupling, with added runtime, versioning, and integration cost.
+
+</details>
+
+<details>
+<summary>Q2: Name two things the monorepo dependency policy explicitly forbids.</summary>
+
+Any two of: a feature deep-importing another feature's internals, the domain/application layer importing an Angular/HTTP implementation detail, or shared code importing a business feature.
+
+</details>
+
+<details>
+<summary>Q3: Why is a design system described as "a product, not a component folder"?</summary>
+
+Because it bundles tokens, accessible components, content standards, documentation, versioning, and governance, and needs ongoing adoption support — publishing a component package alone does not give teams a consistent, migratable, supported system.
+
+</details>
+
+<details>
+<summary>Q4: What happens when a team adopts independent deployment (e.g., micro-frontends) without independent ownership?</summary>
+
+It becomes extra cost without benefit — you pay for runtime duplication, version skew, and integration complexity without gaining the organizational independence that justified the split in the first place.
+
+</details>
+
+## Review again
+
+Before rereading this stage, explain its core idea out loud in your own words and note exactly where you stall — that gap is what to restudy. Then answer the Check Yourself questions from memory. Revisit this stage again in 1 day, 1 week, and 1 month.
 
 ## Completion evidence
 

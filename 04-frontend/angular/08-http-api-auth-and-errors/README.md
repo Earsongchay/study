@@ -14,11 +14,15 @@ Authentication proves identity. Authorization decides whether the identity may p
 
 For browser applications, an OAuth/OIDC authorization-code flow with PKCE is safer than inventing login. A Backend-for-Frontend can keep tokens server-side and expose an HttpOnly session cookie. Cookies require a CSRF strategy; browser-readable tokens increase XSS impact. Security is a threat-model decision, not a copied snippet.
 
+The error-outcome table above is organized along one axis: who or what can recover from the failure, and how. A 401 is recoverable by the app itself, refreshing the session invisibly to the user. A 409/412 needs the user to reload and reconcile conflicting state, because the app cannot safely guess which version should win. A 429 needs the app to slow down and retry later. A 403 is not recoverable from the client at all — repeating the request only wastes a round trip. Centralizing this mapping in one interceptor, instead of scattering `if (error.status === ...)` checks across components, keeps every screen's error handling consistent and makes the recovery policy easy to audit in one place.
+
 ## សេចក្តីពន្យល់ជាភាសាខ្មែរ
 
 `HttpClient` ផ្តល់ cold Observable។ Subscription អាចបង្កើត request ដូច្នេះ subscribe ពីរដងអាច call API ពីរដង។ DTO ពី API គួរនៅ boundary ហើយ map ទៅ model របស់ app ពេលឈ្មោះ/type/meaning ខុសគ្នា។
 
 Interceptor សម្រាប់ transport concern រួមដូចជា credentials, correlation ID និង error normalization មិនគួរលាក់ business rule របស់ feature។ Authentication បញ្ជាក់ថា user ជានរណា; authorization បញ្ជាក់ថាអាចធ្វើអ្វី។ Backend ត្រូវ enforce authorization ជានិច្ច។
+
+តារាង error-outcome ខាងលើរៀបចំតាមអ័ក្សមួយ៖ អ្នកណា ឬអ្វីអាចដោះស្រាយបញ្ហានេះវិញ ហើយដោះស្រាយយ៉ាងដូចម្តេច។ 401 អាចដោះស្រាយដោយ app ខ្លួនឯង ដោយ refresh session ដោយស្ងាត់ៗ។ 409/412 ត្រូវការឲ្យ user reload និងផ្សះផ្សាស្ថានភាពដែលប៉ះទង្គិចគ្នា ព្រោះ app មិនអាចទាយថា version មួយណាត្រូវឈ្នះដោយសុវត្ថិភាព។ 429 ត្រូវការឲ្យ app យឺត ហើយ retry ក្រោយ។ ចំណែក 403 មិនអាចដោះស្រាយបានពី client ទេ—ការស្នើសុំម្តងទៀតគ្រាន់តែខាតបង់ round trip។ ការដាក់ mapping នេះកណ្តាលនៅ interceptor តែមួយ ជំនួសឲ្យការត្រួតពិនិត្យ `if (error.status === ...)` នៅគ្រប់ component រក្សាឲ្យការដោះស្រាយកំហុសនៅគ្រប់ screen ស្របគ្នា ហើយងាយស្រួល audit policy នៃការស្តារឡើងវិញនៅកន្លែងតែមួយ។
 
 ## Request flow
 
@@ -93,6 +97,8 @@ export const correlationInterceptor: HttpInterceptorFn = (request, next) => {
 - HTTP requests are immutable, so the interceptor clones the request.
 - A correlation ID connects browser, gateway, service, and log events without logging sensitive payloads.
 - Runtime validation is still required when the server response is not fully trusted or contract drift is costly.
+- When the API returns a 401 mid-session, `catchError` intercepts it before the caller ever sees an error: `auth.refresh()` runs first, and only if that succeeds does `next(request.clone())` reissue the original call with fresh credentials.
+- Rethrowing every error status as a generic `Error` instead of a typed `AppError` per case would force every component to duplicate this same switch statement in its own error handling; centralizing it here means UI components only ever branch on `error.kind`.
 
 ## Model errors by meaning
 
@@ -128,6 +134,41 @@ sequenceDiagram
     F->>B: API request with session cookie
 ```
 
+## Example: error-mapping interceptor
+
+```ts
+export const errorMappingInterceptor: HttpInterceptorFn = (request, next) => {
+  const auth = inject(AuthSession);
+
+  return next(request).pipe(
+    catchError((error: HttpErrorResponse) => {
+      switch (error.status) {
+        case 401:
+          return auth.refresh().pipe(
+            switchMap(() => next(request.clone())),
+          );
+        case 403:
+          return throwError(() => new AppError('forbidden', 'You do not have access to this resource.'));
+        case 404:
+          return throwError(() => new AppError('not-found', 'This item no longer exists.'));
+        case 409:
+          return throwError(() => new AppError('conflict', 'Someone else changed this first. Reload and retry.'));
+        case 412:
+          return throwError(() => new AppError('stale-version', 'Your copy is out of date. Reload and retry.'));
+        case 429:
+          return throwError(() => new AppError('rate-limited', 'Too many requests. Please wait and try again.'));
+        default:
+          return error.status >= 500
+            ? throwError(() => new AppError('server-error', 'Something went wrong. Please try again.'))
+            : throwError(() => error);
+      }
+    }),
+  );
+};
+```
+
+This interceptor turns the outcome table above into behavior: a 401 triggers a session refresh and a single retry of the same request; 403/404/409/412/429 become typed `AppError`s carrying a message that is safe to show the user; and any 5xx is normalized into one generic "try again" error so raw server exceptions never reach the UI.
+
 ## What developers often miss
 
 1. **Multiple subscriptions can duplicate HTTP requests.** Share deliberately or let one owner subscribe.
@@ -156,6 +197,40 @@ sequenceDiagram
 - Compare authentication and authorization.
 - Compare local-storage tokens and HttpOnly session cookies.
 - How should a UI recover from optimistic concurrency conflict?
+
+## Check yourself
+
+<details>
+<summary>Q1: Why does subscribing twice to the same `HttpClient` call risk sending two separate HTTP requests?</summary>
+
+`HttpClient` observables are cold, meaning the request is only initiated when something subscribes; each new subscription re-runs the whole request from scratch rather than sharing an in-flight or completed one. Avoiding duplicate requests requires a single owner subscribing (or a deliberate sharing operator), not multiple independent subscribers.
+
+</details>
+
+<details>
+<summary>Q2: Why doesn't a type parameter like `http.get<User>()` protect against a malformed API response at runtime?</summary>
+
+The generic type only tells the TypeScript compiler what shape to assume; it performs no runtime check on the actual JSON returned. If the server sends a differently shaped payload, the code compiles fine but can fail or misbehave at runtime — runtime validation is needed when the response isn't fully trusted.
+
+</details>
+
+<details>
+<summary>Q3: Why is an HttpOnly session cookie from a BFF safer against XSS than a token stored in localStorage, and what protection does it require in exchange?</summary>
+
+JavaScript cannot read an HttpOnly cookie, so a cross-site-scripting exploit can't exfiltrate it the way it could steal a token sitting in localStorage. In exchange, cookies are sent automatically by the browser, so the app needs a CSRF strategy to stop other origins from triggering unwanted authenticated requests.
+
+</details>
+
+<details>
+<summary>Q4: Why must a retry interceptor coordinate with authentication/refresh logic rather than operate independently?</summary>
+
+If many requests fail with 401 at once and each independently triggers its own token refresh and retry, you get a "refresh storm" of redundant refresh calls and possible race conditions over which token is current. Interceptors need defined ordering and shared coordination (e.g. one in-flight refresh reused by all waiting requests) to behave correctly together.
+
+</details>
+
+## Review again
+
+Before rereading this stage, explain its core idea out loud in your own words and note exactly where you stall — that gap is what to restudy. Then answer the Check Yourself questions from memory. Revisit this stage again in 1 day, 1 week, and 1 month.
 
 ## Completion evidence
 

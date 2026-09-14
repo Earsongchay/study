@@ -20,11 +20,15 @@ Keep state in the narrowest owner that serves its consumers. Start with componen
 
 Structure code by business feature. Angular file-type folders (`components/`, `services/`) mix unrelated business capabilities and make ownership unclear.
 
+A signal-based store and NgRx differ along one axis: how much structure is imposed on a state transition. A signal store lets any method mutate its private signal directly — the transition is just a function call and an assignment, with nothing forcing it to be named, logged, or replayable. NgRx routes every transition through a dispatched action and a pure reducer, so each change becomes a discrete, inspectable event with a name, a payload, and a single place that decides how it applies. Neither position is universally correct: the right choice depends on how much the team actually needs enforced traceability of every state change — for debugging, auditing, undo/redo, or many contributors coordinating on shared state — versus how much it values avoiding the extra ceremony that traceability costs.
+
 ## សេចក្តីពន្យល់ជាភាសាខ្មែរ
 
 State management គឺការកំណត់ម្ចាស់ state, transition, sync និង recovery មិនមែនការជ្រើស library មុនទេ។ UI state តូចទុកក្នុង component, shareable state ទុកក្នុង URL, server state មកពី API, workflow state ទុកក្នុង feature និង global state តែអ្វីដែលពិតជាទូទាំង app។
 
 ទុក state នៅ scope តូចបំផុតដែលគ្រប់ consumer។ ចាប់ផ្តើមដោយ signal និង URL។ បន្ថែម feature store ពេល component ច្រើនត្រូវ coordinate flow ស្មុគស្មាញ។ ប្រើ NgRx ពេល benefit ដូចជា event audit និង effect governance លើស cost។
+
+Signal store និង NgRx ខុសគ្នាត្រង់ axis មួយ គឺតើ transition នីមួយៗត្រូវការ structure ប៉ុន្មាន។ Signal store អនុញ្ញាតឱ្យ method ណាមួយ mutate private signal ដោយផ្ទាល់ transition គ្រាន់ជា function call មួយ ដោយគ្មានអ្វីបង្ខំឱ្យវាមាន name, log ឬ replay បាន។ NgRx បញ្ជូន transition គ្រប់ដងឆ្លងកាត់ dispatched action និង pure reducer ដូច្នេះការផ្លាស់ប្តូរនីមួយៗក្លាយជា event ដែល inspect បាន មាន name, payload ច្បាស់លាស់។ គ្មានជម្រើសមួយណាត្រឹមត្រូវជាទូទៅទេ ការសម្រេចចិត្តអាស្រ័យលើថាតើ team ត្រូវការ traceability នៃរាល់ state change ប៉ុន្មាន (សម្រាប់ debug, audit, undo/redo ឬ contributor ច្រើននាក់សម្របសម្រួលលើ state រួម) ធៀបនឹងតម្លៃថ្លៃនៃ ceremony បន្ថែម។
 
 ## Ownership flow
 
@@ -102,6 +106,8 @@ export class TaskStore {
 - The repository contract isolates transport.
 - Route scope can destroy this store when the feature is left.
 - A production store must define refresh, stale data, retry, cancellation, and user/session changes.
+- When `load()` runs and `this.repository.list()` emits an array of, say, three tasks, the `next` callback calls `this.state.set({ status: 'loaded', tasks })`; because `state` is a signal, that single write immediately recomputes `status()`, `tasks()`, and `openTasks()` for every consuming template, with no manual change-detection call needed.
+- A newcomer would likely model loading with separate booleans such as `isLoading` and `hasError` instead of one `status` field, which lets contradictory combinations occur (both `true` at once); the single `status` union makes invalid combinations unrepresentable because only one value can be active at any time.
 
 ## NgRx decision guide
 
@@ -114,6 +120,36 @@ Use it when several of these are true:
 - many developers benefit from strict conventions.
 
 Avoid it when local signals and a feature service express the flow clearly. Do not introduce a global event system to manage a modal toggle.
+
+## Example: the same feature with NgRx
+
+```ts
+export const completeTask = createAction(
+  '[Task] Complete Task',
+  props<{ id: string }>(),
+);
+
+export const taskReducer = createReducer(
+  initialState,
+  on(completeTask, (state, { id }) => ({
+    ...state,
+    tasks: state.tasks.map(task =>
+      task.id === id ? { ...task, completed: true } : task,
+    ),
+  })),
+);
+
+export const selectCompletedCount = createSelector(
+  selectTaskState,
+  state => state.tasks.filter(task => task.completed).length,
+);
+```
+
+```ts
+store.dispatch(completeTask({ id: task.id }));
+```
+
+Same outcome as `TaskStore` marking a task done, but reached with more ceremony: the action is a named, serializable record of intent; the reducer is a pure function with no side effects of its own; and the selector recomputes only from state. In exchange for that ceremony, every transition is now an inspectable, replayable event — a debugger, a time-travel tool, or an audit log can show exactly which `completeTask` actions fired, in what order, and reconstruct the state from the action log alone, which a direct signal write cannot offer.
 
 ## Boundary enforcement
 
@@ -147,6 +183,40 @@ Documentation alone decays. Enforce allowed dependencies with lint rules, projec
 - What makes a feature boundary enforceable?
 - How do you handle optimistic update failure?
 - Why can a shared folder become harmful?
+
+## Check yourself
+
+<details>
+<summary>Q1: In the `TaskStore` example, why is the `state` signal kept private while `status`, `tasks`, and `openTasks` are exposed as computed signals?</summary>
+
+So components can only read derived, readonly state and cannot mutate the store directly — every mutation must go through the store's own methods.
+
+</details>
+
+<details>
+<summary>Q2: Why does `load()` check `if (this.status() === 'loading') return;` before starting a new request?</summary>
+
+To prevent a duplicate concurrent load when `load()` is called again while a previous request is still in flight.
+
+</details>
+
+<details>
+<summary>Q3: What distinguishes local UI state, URL state, and server state in this stage's classification?</summary>
+
+Local UI state is ephemeral and component-scoped (e.g., an expanded panel); URL state is shareable/navigable (e.g., filters, sorting); server state is API data with its own freshness, caching, and error concerns.
+
+</details>
+
+<details>
+<summary>Q4: Why can a global store still fail to be a "single source of truth" even though it is centralized?</summary>
+
+If forms or the URL independently copy the same values instead of deriving them from the store, those copies can drift out of sync with it.
+
+</details>
+
+## Review again
+
+Before rereading this stage, explain its core idea out loud in your own words and note exactly where you stall — that gap is what to restudy. Then answer the Check Yourself questions from memory. Revisit this stage again in 1 day, 1 week, and 1 month.
 
 ## Completion evidence
 

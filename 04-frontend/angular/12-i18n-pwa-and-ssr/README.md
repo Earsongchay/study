@@ -14,11 +14,15 @@ A Progressive Web App uses service workers and web capabilities for caching, ins
 
 SSR executes Angular on a server to create initial HTML. Code must be safe in both environments, and request-specific state must never leak. Modern Angular supports route-level rendering, hydration, event replay, and incremental hydration.
 
+A common misconception treats offline support as a single switch — either a PWA caches everything or nothing. In reality, each resource carries its own tolerance for staleness, and that tolerance should drive the caching decision, not a global flag. The application shell changes rarely, so serving it instantly from cache while checking for updates in the background is safe: a slightly outdated shell still boots the app correctly. API-backed data behaves oppositely — a stale list or price can look fine while being silently wrong, so its acceptable staleness window is far shorter. Applying one strategy everywhere either makes the shell needlessly slow or lets business data drift unnoticed. The question is per resource: how wrong can this get before someone is misled, and how does the user learn a fresher version exists?
+
 ## សេចក្តីពន្យល់ជាភាសាខ្មែរ
 
 i18n រៀបចំ software ឱ្យអាចប្រើជាច្រើន locale; l10n បន្ថែម content សម្រាប់ locale នីមួយៗ។ វារួមមាន translation, plural, date, number, currency, text length, RTL, font, sort និង search។
 
 Built-in i18n របស់ Angular ផ្តោតលើ extract/compile។ Runtime library សមស្របពេល product ត្រូវប្តូរភាសាភ្លាមៗ។ PWA ត្រូវកំណត់ offline និង cache policy ច្បាស់ មិនមែនគ្រាន់តែ add service worker។ SSR render HTML នៅ server ហើយត្រូវការពារ state មិនឱ្យ leak រវាង request។
+
+គំនិតខុសទូទៅមួយគឺគិតថា offline support ជា switch តែមួយ either cache ទាំងអស់ ឬ មិន cache អ្វីសោះ។ ជាការពិត resource នីមួយៗមាន staleness tolerance ខុសៗគ្នា ហើយវាទើបជាអ្វីដែលគួរកំណត់ cache strategy មិនមែន flag សកលមួយទេ។ App shell (HTML/CSS/JS) ប្តូរតិចតួច ដូច្នេះ serve វាភ្លាមៗពី cache ខណៈ check update នៅផ្ទៃខាងក្រោយគឺមានសុវត្ថិភាព ព្រោះ shell ចាស់បន្តិចនៅតែ boot app បានត្រឹមត្រូវ។ ចំណែក API data វិញ ចាស់បន្តិចអាចមើលទៅដូចត្រឹមត្រូវ ប៉ុន្តែពិតជាខុស ដូច្នេះ staleness window ដែលអាចទទួលយកបានតូចជាងច្រើន។ ប្រើ strategy តែមួយសម្រាប់ resource ទាំងអស់ធ្វើឱ្យ shell យឺតដោយឥតប្រយោជន៍ ឬ ធ្វើឱ្យ business data drift ដោយអ្នកប្រើមិនដឹង។ សំណួរពិតគឺលើ resource នីមួយៗ៖ តើវាខុសបានប៉ុណ្ណាមុននឹងអ្នកប្រើយល់ច្រឡំ ហើយអ្នកប្រើដឹងពីវត្តមាន version ថ្មីយ៉ាងដូចម្តេច?
 
 ## Hybrid rendering
 
@@ -50,6 +54,8 @@ flowchart TD
 - Meaning and description help translators understand context.
 - A stable ID protects translation memory when source wording changes.
 - Do not build sentences by concatenating translated fragments; word order differs by language.
+- Runtime trace: if `openCount()` returns `1`, the ICU expression matches the `=1` branch exactly and renders "One open task"; if it returns `3`, neither `=0` nor `=1` matches, so it falls through to `other` and renders "3 open tasks" by interpolating `openCount()` again inside that branch's text.
+- Mistake prevented: a newcomer would likely build this by concatenating a count with a hardcoded suffix, e.g. `openCount() + ' open task' + (openCount() !== 1 ? 's' : '')`, which bakes English's single-trailing-`s` plural rule directly into application logic; the ICU block instead keeps every plural form as translatable content, so a language with three or six plural categories still renders correctly without touching the component.
 
 ## Locale-aware formatting
 
@@ -78,6 +84,56 @@ Choose cache strategy per resource:
 - network-first for fresh data with safe fallback;
 - stale-while-revalidate for content where temporary staleness is acceptable;
 - never-cache for sensitive or transaction-critical responses unless explicitly designed.
+
+## Example: cache strategy and update prompt
+
+```json
+{
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app-shell",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/index.html", "/*.css", "/*.js"]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "task-list",
+      "urls": ["/api/tasks/**"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxAge": "5m",
+        "timeout": "3s"
+      }
+    }
+  ]
+}
+```
+
+```ts
+@Component({ selector: 'app-update-prompt', template: '' })
+export class UpdatePromptComponent {
+  private readonly swUpdate = inject(SwUpdate);
+
+  constructor() {
+    this.swUpdate.versionUpdates
+      .pipe(filter((e): e is VersionReadyEvent => e.type === 'VERSION_READY'))
+      .subscribe(() => {
+        if (confirm('A new version is available. Reload now?')) {
+          document.location.reload();
+        }
+      });
+  }
+}
+```
+
+- The app shell uses `prefetch` because it changes rarely and must be available instantly, even offline; the task list uses a `freshness` strategy with a short `maxAge` because served data that is five minutes stale is still useful, but an hour stale is not.
+- Giving every asset group the same `installMode`/`strategy` is the trap: a shell configured like the task list would re-check the network on every navigation, and a task list configured like the shell could serve last week's data forever with no signal that anything is wrong.
+- The `versionUpdates` subscription closes that gap for the shell specifically — it tells the user a fresher build exists instead of silently leaving them on stale, cached HTML until their next full reload.
 
 ## SSR safety
 
@@ -120,6 +176,40 @@ Prefer injectable platform abstractions over scattered checks. Ensure initial HT
 - How can SSR leak one user's data to another?
 - What causes hydration mismatch?
 - How would you choose rendering mode per route?
+
+## Check yourself
+
+<details>
+<summary>Q1: In the plural message example, why does the message carry a stable `@@openTaskCount` ID instead of relying on the source text alone?</summary>
+
+A stable ID protects translation memory so existing translations aren't invalidated when the English source wording later changes.
+
+</details>
+
+<details>
+<summary>Q2: Why should domain values like a date or currency amount be stored raw and formatted only at the display boundary?</summary>
+
+Formatting is locale-dependent; storing pre-formatted strings would show the wrong format to a different locale or require re-parsing when the locale changes.
+
+</details>
+
+<details>
+<summary>Q3: According to the PWA cache model, when is "cache-first" the right strategy versus "network-first"?</summary>
+
+Cache-first suits immutable, versioned assets; network-first suits data that should be fresh but needs a safe fallback when the network is unavailable.
+
+</details>
+
+<details>
+<summary>Q4: Why does the SSR safety example wrap `window.matchMedia` in an `isPlatformBrowser` check?</summary>
+
+Browser-only APIs like `window` don't exist on the server, so calling them during server rendering would throw or behave incorrectly; the check keeps that code from running outside the browser.
+
+</details>
+
+## Review again
+
+Before rereading this stage, explain its core idea out loud in your own words and note exactly where you stall — that gap is what to restudy. Then answer the Check Yourself questions from memory. Revisit this stage again in 1 day, 1 week, and 1 month.
 
 ## Completion evidence
 

@@ -60,6 +60,27 @@ flowchart TD
     B -- Yes --> V["Vitest Browser Mode or Playwright E2E"]
 ```
 
+Wrong vs. right for the same async render:
+
+```ts
+// WRONG: asserts before the async update has flushed
+it('shows the loaded title (wrong)', () => {
+  fixture.detectChanges();
+  const title = fixture.nativeElement.querySelector('h1');
+  expect(title.textContent).toBe('Task list'); // still "Loading..."
+});
+
+// RIGHT: wait for stability before asserting
+it('shows the loaded title (right)', async () => {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const title = fixture.nativeElement.querySelector('h1');
+  expect(title.textContent).toBe('Task list');
+});
+```
+
+This demonstrates Rule 6 (`await fixture.whenStable()` for async rendering) — the component still needs TestBed/jsdom per the decision rule, but the wrong version skips waiting for the pending update to resolve, so it asserts against stale DOM.
+
 ## Rules
 
 1. Do not use TestBed for a pure function or plain class.
@@ -81,6 +102,40 @@ flowchart TD
 - [HTTP testing](https://angular.dev/guide/http/testing)
 - [Router testing](https://angular.dev/guide/routing/testing)
 - [Testing utilities](https://angular.dev/guide/testing/utility-apis)
+
+## Check yourself
+
+<details>
+<summary>Q1: According to the rules, when should you avoid using TestBed?</summary>
+
+When testing a pure function or a plain class — those don't need Angular rendering or DI, so a plain Vitest unit test is enough (see the test decision rule: TestBed/jsdom is only for behavior that needs Angular rendering or DI).
+
+</details>
+
+<details>
+<summary>Q2: Why must TestBed be fully configured before calling `createComponent`?</summary>
+
+Creating the component freezes its TestBed configuration — any providers, imports, or overrides you still need must be set up before that call, because changes after `createComponent` won't take effect.
+
+</details>
+
+<details>
+<summary>Q3: What is the recommended way to set a component's input in a test, and what should you avoid doing instead?</summary>
+
+Set inputs through `fixture.componentRef.setInput`, and interact through the DOM rather than calling private handlers directly — this keeps the test exercising the component the way a real consumer would.
+
+</details>
+
+<details>
+<summary>Q4: Per the test decision rule, when do you reach for Vitest Browser Mode or Playwright E2E instead of TestBed + jsdom?</summary>
+
+When the behavior needs Angular rendering or DI AND it specifically needs a real browser (e.g., real layout, real browser APIs, or true end-to-end integration) — jsdom is insufficient in that case.
+
+</details>
+
+## Review again
+
+Before rereading this stage, explain its core idea out loud in your own words and note exactly where you stall — that gap is what to restudy. Then answer the Check Yourself questions from memory. Revisit this stage again in 1 day, 1 week, and 1 month.
 
 ## Review
 
