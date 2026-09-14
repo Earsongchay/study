@@ -147,7 +147,71 @@ Step-by-step:
 
 ---
 
-## 5. Core concepts | គោលគំនិតស្នូល
+## 5. Worked example — the same pipeline in GitLab CI | ឧទាហរណ៍ដូចគ្នាក្នុង GitLab CI
+
+Same Node.js API, same behavior (test on every push/MR, deploy to production only from `main`, with a manual approval gate) — this time as `.gitlab-ci.yml`.
+
+```yaml
+# .gitlab-ci.yml
+stages:
+  - test
+  - build
+  - deploy
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"       # (1) cache location
+
+cache:
+  key:
+    files: [package-lock.json]
+  paths:
+    - .npm/                                       # (2) reuse npm downloads between runs
+
+test:                                              # (3) CI: runs on every push and MR
+  stage: test
+  image: node:20
+  script:
+    - npm ci                                       # clean, reproducible install
+    - npm test                                     # unit + integration tests
+
+build:
+  stage: build
+  image: node:20
+  needs: [test]                                    # (4) only build if tests passed
+  script:
+    - npm run build
+  artifacts:                                       # (5) hand the build off to later stages
+    paths:
+      - dist/
+
+deploy:
+  stage: deploy
+  image: alpine:3
+  needs: [build]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'             # (6) only deploy from main
+      when: manual                                  # (7) manual gate = Continuous Delivery
+  environment:
+    name: production
+  script:
+    - ./scripts/deploy.sh                           # $DEPLOY_TOKEN comes from a CI/CD variable, never printed
+```
+
+Step-by-step (mapped to the same numbered points as the GitHub Actions example):
+
+1. **`variables` / `cache`** — GitLab's cache is keyed explicitly (here, by `package-lock.json`'s hash) so it's only invalidated when dependencies actually change; the direct equivalent of GitHub Actions' `cache: "npm"`.
+2. **`cache: paths:`** — reused across pipeline runs, same purpose as before: don't re-download what hasn't changed.
+3. **`test` stage** — runs on every push and merge request, exactly like the `test` job in GitHub Actions.
+4. **`needs: [test]`** — GitLab's equivalent of `needs: test`; `build` only starts once `test` succeeds.
+5. **`artifacts:`** — GitLab's equivalent of `upload-artifact`/`download-artifact`; the built `dist/` is passed to `deploy` without rebuilding it.
+6. **`rules: if: '$CI_COMMIT_BRANCH == "main"'`** — GitLab's equivalent of `if: github.ref == 'refs/heads/main'`.
+7. **`when: manual`** — this is the one human gate. Remove it and the job runs automatically the moment `build` finishes, turning Continuous Delivery into Continuous Deployment — the exact same lever as removing GitHub's `environment` reviewer requirement.
+
+**The concept is identical on both platforms** — CI/CD variable secrets (`$DEPLOY_TOKEN` set in GitLab's Settings → CI/CD → Variables, masked and never committed) and an `environment:` that GitLab can also require protection/approval on, just like GitHub.
+
+---
+
+## 6. Core concepts | គោលគំនិតស្នូល
 
 | Concept | What it means | GitHub Actions term | GitLab CI term |
 |---|---|---|---|
@@ -170,7 +234,7 @@ Jenkins:         Jenkinsfile               (Groovy-based pipeline-as-code)
 
 ---
 
-## 6. Deployment strategies | យុទ្ធសាស្ត្រ deploy
+## 7. Deployment strategies | យុទ្ធសាស្ត្រ deploy
 
 | Strategy | How it works | Trade-off |
 |---|---|---|
@@ -184,7 +248,7 @@ Jenkins:         Jenkinsfile               (Groovy-based pipeline-as-code)
 
 ---
 
-## 7. Security baseline | មូលដ្ឋានសុវត្ថិភាព
+## 8. Security baseline | មូលដ្ឋានសុវត្ថិភាព
 
 - Store secrets in the platform's secret store (GitHub Secrets, GitLab CI/CD variables) — never in the repo or in plain workflow text.
 - Give runners/service accounts the least privilege needed to deploy — not full admin.
@@ -197,7 +261,7 @@ Jenkins:         Jenkinsfile               (Groovy-based pipeline-as-code)
 
 ---
 
-## 8. Common mistakes and trade-offs | កំហុសដែលជួបញឹកញាប់
+## 9. Common mistakes and trade-offs | កំហុសដែលជួបញឹកញាប់
 
 - Testing on a feature branch but skipping the same tests before deploy (drift between "what CI ran" and "what actually deployed").
 - Rebuilding the artifact separately for staging and production instead of building once and promoting the same artifact.
@@ -209,7 +273,7 @@ Jenkins:         Jenkinsfile               (Groovy-based pipeline-as-code)
 
 ---
 
-## 9. Check yourself — retrieval practice | ត្រួតពិនិត្យខ្លួនឯង
+## 10. Check yourself — retrieval practice | ត្រួតពិនិត្យខ្លួនឯង
 
 Answer each question from memory before revealing the answer.
 
@@ -243,32 +307,38 @@ Automatically (or manually) roll back / stop promoting traffic to the new versio
 It becomes visible to anyone with repo read access (and stays in git history forever, even if later removed) rather than being scoped to the platform's secret store, which is masked in logs and can be rotated or restricted per environment.
 </details>
 
+<details>
+<summary>6. In the GitLab CI example, which single keyword turns the `deploy` job from Continuous Deployment into Continuous Delivery?</summary>
+
+`when: manual` on the `deploy` job's `rules:` entry — it requires a human to click "run" instead of deploying automatically the moment `build` finishes. This is the same lever as requiring an `environment` reviewer in GitHub Actions.
+</details>
+
 ---
 
-## 10. Feynman prompt | ចំណុចពន្យល់ខ្លួនឯង
+## 11. Feynman prompt | ចំណុចពន្យល់ខ្លួនឯង
 
 Explain, out loud or in writing, the difference between Continuous Delivery and Continuous Deployment to someone who has never touched a pipeline — using no jargon. Where does the explanation stall? That stall point is what to re-read.
 
 ---
 
-## 11. Hands-on labs | លំហាត់អនុវត្ត
+## 12. Hands-on labs | លំហាត់អនុវត្ត
 
 ### Lab 1 — Your first pipeline
 
 - [ ] Create a repo with a trivial test suite (even one test).
-- [ ] Add a GitHub Actions workflow that runs on every push and runs the test.
+- [ ] Add a GitHub Actions workflow (or a `.gitlab-ci.yml` if your repo is on GitLab) that runs on every push and runs the test.
 - [ ] Push a commit that breaks the test and watch the pipeline fail.
 
 ### Lab 2 — Add a deploy stage
 
-- [ ] Add a second job that only runs after tests pass (`needs:`).
-- [ ] Make it depend on being on `main` (`if: github.ref == 'refs/heads/main'`).
-- [ ] Add a `production` environment and require a manual approval before it runs.
+- [ ] Add a second job/stage that only runs after tests pass (`needs:` on both platforms).
+- [ ] Make it depend on being on `main` (`if: github.ref == 'refs/heads/main'` or GitLab's `rules: if: '$CI_COMMIT_BRANCH == "main"'`).
+- [ ] Add a `production` environment and require manual approval before it runs (GitHub: an `environment` reviewer; GitLab: `when: manual`).
 
 ### Lab 3 — Break it on purpose
 
-- [ ] Remove the `needs: test` line and push a commit that fails tests — confirm the deploy runs anyway.
-- [ ] Put it back, then hardcode a secret directly in the YAML instead of using `secrets.*` — check whether it appears in the log output.
+- [ ] Remove the `needs: test` (or `needs: [test]`) line and push a commit that fails tests — confirm the deploy runs anyway.
+- [ ] Put it back, then hardcode a secret directly in the YAML instead of using `secrets.*` / a CI/CD variable — check whether it appears in the log output.
 - [ ] Fix both, and explain in one sentence each why they were dangerous.
 
 ### Lab 4 — Interview rehearsal
@@ -276,11 +346,12 @@ Explain, out loud or in writing, the difference between Continuous Delivery and 
 - [ ] Draw the pipeline from commit to production from memory.
 - [ ] Explain CI vs. Delivery vs. Deployment without notes in 60 seconds.
 - [ ] Explain rolling vs. blue-green vs. canary and when you'd pick each.
-- [ ] **Review this again in 1 day, in 1 week, and in 1 month** — re-answer Section 9's questions cold each time before checking them.
+- [ ] Rewrite the GitHub Actions example from Section 4 as GitLab CI from memory, then check it against Section 5.
+- [ ] **Review this again in 1 day, in 1 week, and in 1 month** — re-answer Section 10's questions cold each time before checking them.
 
 ---
 
-## 12. Quick cheat sheet | សន្លឹកចងចាំរហ័ស
+## 13. Quick cheat sheet | សន្លឹកចងចាំរហ័ស
 
 ```text
 CI                everything up to and including "package the artifact"
@@ -294,6 +365,9 @@ Environment       named deploy target, can require approval
 Rolling           replace instances gradually
 Blue-green        two environments, instant traffic switch
 Canary            small % of traffic first, then ramp up
+
+GitHub Actions job gate   needs: <job>            GitLab CI job gate   needs: [<job>]
+GitHub Actions manual gate  environment reviewer   GitLab CI manual gate  when: manual
 ```
 
 ### One-minute interview answer | ចម្លើយសម្ភាសន៍ក្នុងមួយនាទី
