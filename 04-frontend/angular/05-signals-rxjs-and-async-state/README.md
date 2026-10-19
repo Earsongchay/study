@@ -115,6 +115,19 @@ This union prevents impossible combinations such as `loading=true`, `error` pres
 
 Use the async pipe, `toSignal`, or `takeUntilDestroyed` so subscriptions follow Angular lifecycle. Manual subscriptions are valid for imperative effects, but every subscription needs explicit ownership and termination reasoning.
 
+## Deep dive: RxJS in Angular
+
+This overview covers the essentials. The files below follow the official RxJS guides one topic at a time, with a real Angular case and code for every concept:
+
+| # | Lesson | What you get |
+|---|---|---|
+| 05.1 | [Observable, Observer, Subscription](./01-observable-observer-subscription.md) | lazy vs eager, cold vs hot, teardown, who owns a subscription in Angular |
+| 05.2 | [Subjects and multicasting](./02-subjects.md) | `Subject`, `BehaviorSubject`, `ReplaySubject`, `AsyncSubject`, `share` vs `shareReplay` |
+| 05.3 | [Schedulers](./03-schedulers.md) | event-loop timing, `animationFrameScheduler`, `observeOn`/`subscribeOn`, marble tests |
+| 05.4 | [The 50+ most-used operators](./04-operators.md) | marble diagram + real Angular case per operator, custom operators, decision table |
+| 05.5 | [Performance](./05-performance.md) | leaks, duplicate requests, event floods, re-renders, concurrency, cache lifetime |
+| 05.6 | [RxJS with signals](./06-rxjs-with-signals.md) | `toSignal`, `toObservable`, `rxResource`, `httpResource`, what signals replace and what they can't |
+
 ## Practice: the other three operators
 
 The search example above is the worked case for `switchMap`. The same shape applies to the other three operators named in the decision table — only the flattening operator and a couple of details change each time.
