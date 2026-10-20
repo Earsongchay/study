@@ -384,6 +384,7 @@ GitHub Actions manual gate  environment reviewer   GitLab CI manual gate  when: 
 - [GitLab CI/CD documentation](https://docs.gitlab.com/ee/ci/)
 - Humble, J. & Farley, D. — *Continuous Delivery* (Addison-Wesley, 2010)
 - [The Twelve-Factor App](https://12factor.net/) — config, dependencies, and build/release/run separation
+- [Flutter GitLab CI/CD with Fastlane](resources/flutter-gitlab-ci-fastlane-guide.pdf) — local PDF guide
 
 ## Review
 

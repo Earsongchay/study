@@ -17,3 +17,7 @@
 
 The questions emphasize production banking concerns: security, authorization, idempotency, concurrency, uncertain payment outcomes, auditability, reliability, performance, accessibility, and safe delivery.
 
+## Banking domain resources
+
+- What is an ISIN? ([English](resources/what-is-isin.en.pdf), [Khmer](resources/what-is-isin.km.pdf))
+

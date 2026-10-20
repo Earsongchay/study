@@ -25,7 +25,9 @@ study/
 ├── 10-ai-data/               # AI, RAG, data engineering, search
 ├── 11-projects/              # Larger hands-on study projects
 ├── 12-interview-prep/        # Questions, exercises, and review material
+├── 13-soft-skills/           # Thinking, communication, and teamwork
 ├── resources/                # Shared books, links, cheat sheets, and templates
+│   ├── books/
 │   ├── links/
 │   └── templates/
 └── archive/                  # Outdated or completed material kept for reference
@@ -41,6 +43,19 @@ Add a new top-level category only when a subject does not fit an existing one an
 ## Testing courses
 
 - [Frontend Testing: Vitest, Playwright, Unit, Integration, and E2E](09-testing/frontend-testing/README.md) — staged lessons, practical TypeScript/React examples, framework recipes, CI guidance, runnable code, and interview preparation.
+
+## Reference material
+
+Diagrams and PDF guides, grouped by topic:
+
+- **Foundations:** [Concurrency](01-foundations/concurrency/README.md)
+- **Backend:** [Payments](03-backend/payments/README.md) · [API performance](03-backend/api-performance/README.md) · [RabbitMQ diagrams](03-backend/rabbitmq-redis-kafka/01-rabbitmq/README.md#diagrams)
+- **Databases:** [Liquibase](05-databases/liquibase/README.md)
+- **Architecture:** [Patterns](06-architecture/patterns/README.md) · [FUENI case study](06-architecture/case-studies/fueni/README.md) · [Account deletion](06-architecture/account-deletion/README.md)
+- **Security:** [API security](07-security/api-security/README.md) · [Identity and access](07-security/identity-and-access/README.md) · [Security standards](07-security/security-standards/README.md) · [Mobile app security](07-security/mobile-app-security/README.md) · [Supply chain](07-security/supply-chain/README.md) · [SSL/TLS](07-security/tls-ssl/README.md)
+- **DevOps:** [Docker](08-devops/docker/README.md) · [Kubernetes](08-devops/kubernetes/README.md) · [Deployment](08-devops/deployment/README.md) · [Backup](08-devops/backup/README.md) · [Mobile app publishing](08-devops/mobile-app-publishing/README.md)
+- **Soft skills:** [Thinking and decisions](13-soft-skills/thinking-and-decisions/README.md) · [Communication](13-soft-skills/communication/README.md) · [Teamwork](13-soft-skills/teamwork/README.md)
+- **Shared:** [Books](resources/books/README.md) · [Course and article links](resources/links/course-and-article-links.md)
 
 ## Standard topic structure
 

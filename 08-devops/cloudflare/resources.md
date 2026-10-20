@@ -13,6 +13,10 @@ Authoritative references used for this module:
 - Cache concepts and rules: https://developers.cloudflare.com/cache/
 - DNSSEC: https://developers.cloudflare.com/dns/dnssec/
 
+Local copies:
+
+- [Cloudflare Tunnel explained (PDF)](resources/cloudflare-tunnel-explained.pdf)
+
 ## Review rule
 
 Cloudflare's dashboard wording, plan limits, CLI workflow, and product packaging can change. For commands that include generated tunnel tokens, account IDs, or setup-specific values, prefer the current command shown in your own Cloudflare dashboard over an old blog/tutorial.
