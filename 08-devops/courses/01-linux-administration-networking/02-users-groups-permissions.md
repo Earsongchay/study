@@ -4,42 +4,72 @@
 
 **Objective:** Manage server accounts and control access to files and directories.
 
-## 1. Core concepts
+## 1. Identity and ownership
+Every process runs as a UID and groups. /etc/passwd contains account metadata; /etc/shadow contains restricted password hashes; /etc/group contains group definitions. Use account tools rather than editing these files.
+```bash
+whoami
+id
+getent passwd "$(whoami)"
+getent group sudo
+```
+Root UID 0 bypasses many discretionary permissions. sudo executes an authorized command as another user and logs activity.
 
-A UID identifies a user; GIDs identify groups. Permissions are owner/group/other; r=4,w=2,x=1. Directory x means traversal; directory w affects creation/deletion. sudo grants selected elevated actions; use visudo for policy edits. setgid on a directory inherits its group.
+## 2. Create users and groups (disposable Ubuntu VM)
+```bash
+sudo groupadd labteam
+sudo useradd -m -s /bin/bash labuser
+sudo usermod -aG labteam labuser
+id labuser
+getent passwd labuser
+```
+-m creates home; -s selects shell; -aG appends supplementary groups. Without -a, -G replaces supplementary groups. No password is needed for sudo -u testing.
 
-## 2. Guided lab
+## 3. Permissions
+ls -l displays type plus owner/group/other rwx triplets. r=4,w=2,x=1. 640 means rw-r-----; 755 means rwxr-xr-x. On directories, r lists names, x traverses, w permits entry changes (usually with x).
+```bash
+mkdir -p ~/devops-lab/permissions
+cd ~/devops-lab/permissions
+touch demo.txt
+chmod 640 demo.txt
+ls -l demo.txt
+chmod g+w demo.txt
+stat demo.txt
+```
+Expect -rw-rw---- after adding group write. umask removes permission bits from defaults; 022 commonly yields files 644 and directories 755. chown changes owner/group; chmod changes mode.
 
-On a disposable Ubuntu VM: `sudo groupadd labteam`; `sudo useradd -m -s /bin/bash labuser`; `sudo usermod -aG labteam labuser`; `sudo install -d -o root -g labteam -m 2770 /srv/labteam`; `sudo -u labuser touch /srv/labteam/test`; `ls -ld /srv/labteam`; `id labuser`. Compare chmod 640 and 644 on a lab file; inspect ownership with `stat`.
+## 4. Shared directory
+```bash
+sudo install -d -o root -g labteam -m 2770 /srv/labteam
+sudo -u labuser touch /srv/labteam/test.txt
+ls -ld /srv/labteam
+ls -l /srv/labteam
+sudo chown labuser:labteam /srv/labteam/test.txt
+```
+Expect drwxrws--- and group labteam. The leading 2 sets setgid, inheriting group for new files. Existing sessions may need re-login after group changes. For collaborative file writes, use appropriate umask (002) or default ACLs.
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+## 5. Limited sudo
+Use sudo visudo -f /etc/sudoers.d/devops-lab on the VM. Add a narrowly scoped harmless command rule:
+```text
+labuser ALL=(root) /usr/bin/id
+```
+This rule requires authentication by default; test authorization using sudo -l -U labuser from your administrator account. Validate sudo visudo -c. Do not grant unrestricted commands to a service user. Remove the lab rule with sudo rm /etc/sudoers.d/devops-lab after validation.
 
-## 3. Independent practice
+## Exercise
+Create a private file owned by labuser, allow labteam read but not write, verify with a second lab user.
+<details><summary>Solution</summary>
 
-**Practice exercises:**
+```bash
+sudo useradd -m -s /bin/bash labreader
+sudo usermod -aG labteam labreader
+sudo -u labuser sh -c 'echo hello > /srv/labteam/private.txt'
+sudo chmod 640 /srv/labteam/private.txt
+sudo -u labreader cat /srv/labteam/private.txt
+sudo -u labreader sh -c 'echo fail >> /srv/labteam/private.txt'
+```
+Expected: hello then permission denied. Clean up only lab files and users with sudo rm -r /srv/labteam, sudo userdel -r labreader, sudo userdel -r labuser, sudo groupdel labteam.
+</details>
 
-- [ ] Create, modify, and delete Linux users.
-- [ ] Create groups and add users to groups.
-- [ ] Inspect file ownership and permissions.
-- [ ] Change permissions using `chmod`.
-- [ ] Change ownership using `chown`.
-- [ ] Configure and test `sudo` access.
-- [ ] Create a shared directory with group-based permissions.
-
-**📺 YouTube search:** `linux users and groups tutorial` · `chmod chown explained`
-
-**🤖 AI prompts:**
-
-- *"Explain rwx and numeric permissions (755, 644) with a real server example, then test me."*
-- *"Give me a scenario where two teams need a shared folder, and let me design the permissions. Hints only."*
-
-## 4. Troubleshooting exercise
-
-A group member cannot write to a shared folder. Check id, directory traversal, group ownership and whether a new login is needed. Never fix it with chmod 777.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
+## Review quiz
 
 1. What does 750 mean?
 2. Why use -aG?
@@ -52,7 +82,7 @@ Owner rwx, group r-x, others none; append without dropping groups; new files inh
 
 </details>
 
-## 6. Completion evidence
+## Completion checklist
 
 - [ ] I can explain the key concepts without notes.
 - [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.

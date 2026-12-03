@@ -1,22 +1,29 @@
-# Lesson 5 — CV & Interview Preparation
+# 5. CV & Interview Preparation
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Explain your practical skills clearly and prepare for entry-level technical interviews.
 
-## 1. Core concepts
+## Tutorial
 
-Technical interviews assess fundamentals, tradeoffs and troubleshooting. Use concrete project examples and describe situation, task, action and result without claiming unmeasured metrics. A CV should be tailored and truthful.
+Prepare 60-second introduction: web development background, actual infrastructure projects, target role. CV bullets action + technology + demonstrated outcome. Practice technical answers without notes.
 
-## 2. Guided lab
+```text
+755: owner rwx, group/others rx
+DNS A: IPv4 address
+502: gateway cannot obtain valid upstream response
+CI artifact: output; cache: acceleration
+IAM role: temporary assumed identity
+Terraform state: mapping of resources
+Ansible idempotency: repeat without unwanted change
+Readiness: traffic; liveness: restart
+```
 
-Write three project bullets with actual outcomes. Prepare explanations for Linux permissions, DNS/TLS, CI runners, IAM, Terraform state, Ansible idempotency, Kubernetes probes and alerts. Ask mentor to conduct mock interview and record misses; redo weak topics.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+For incident answer symptom -> evidence -> hypothesis -> mitigation -> verification -> prevention. Score one point per accurate answer plus one per practical example. Repeat weak topics. Only claim work actually performed.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Update your CV with relevant skills and project outcomes.
 - [ ] Describe your role and technical decisions in each project.
@@ -29,38 +36,9 @@ Write three project bullets with actual outcomes. Prepare explanations for Linux
 - [ ] Complete mock technical interviews.
 - [ ] Prepare concise examples of problems you solved.
 
-**📺 YouTube search:** `devops interview questions` · `junior devops engineer interview`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Act as an interviewer for a junior DevOps role. Ask one question at a time and score my answers."*
-- *"Help me rewrite my CV project bullets to show results, without exaggerating."*
-
-## 4. Troubleshooting exercise
-
-Interviewer asks about a failed deployment: explain investigation sequence, evidence, rollback and prevention, not a memorized command list.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. How explain state?
-2. How debug 502?
-3. What makes project bullet credible?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Mapping actual resources; check upstream/proxy logs and connectivity; specific real action and evidence.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.github.com/en
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

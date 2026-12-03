@@ -1,22 +1,24 @@
-# Lesson 5 — Load Balancing, DNS & Monitoring
+# 5. Load Balancing, DNS & Monitoring
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand how applications receive traffic and how AWS resources are monitored.
 
-## 1. Core concepts
+## Tutorial
 
-An ALB routes HTTP using listeners, rules and healthy targets; Route 53 provides DNS; CloudWatch collects metrics, logs and alarms. Load balancers, hosted zones and logs can cost money.
+ALB listener routes to healthy targets. In sandbox create two lab EC2 instances with nginx in separate AZs, target group HTTP:80 health /, register both. Create ALB only after cost review, two public subnets, SG allows client IP on 80, target SG allows ALB SG.
 
-## 2. Guided lab
+```bash
+curl -I http://ALB_DNS_NAME
+# On one lab instance:
+sudo systemctl stop nginx
+```
 
-Draw client -> DNS -> ALB -> target group -> EC2. In a budgeted sandbox create an ALB only if needed; otherwise practice with architecture and existing EC2 CloudWatch metrics. If created, verify target health, listener and SG chain, then delete ALB and associated resources. Configure a test alarm only after checking pricing.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Wait unhealthy target; curl ALB should still work. Route 53 alias A to ALB for owned domain (hosted zone costs); CloudWatch CPUUtilization and optional alarm. Diagnose unhealthy target via path, port, matcher, SG. Delete ALB, target group, instances, alarms, dedicated zone.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Understand Application Load Balancers.
 - [ ] Create a basic load balancer lab if budget permits.
@@ -26,38 +28,9 @@ Draw client -> DNS -> ALB -> target group -> EC2. In a budgeted sandbox create a
 - [ ] Explore CloudWatch metrics, logs, and alarms.
 - [ ] Troubleshoot an unhealthy target in a test environment.
 
-**📺 YouTube search:** `aws application load balancer tutorial` · `aws cloudwatch alarms`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Explain how an ALB, target groups and health checks work together."*
-- *"My target is unhealthy. Walk me through how to diagnose it with hints only."*
-
-## 4. Troubleshooting exercise
-
-Target unhealthy: inspect health path, port, security group and app response; check that HTTP success matcher is correct.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. What is target group?
-2. DNS vs load balancer?
-3. Metric vs alarm?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Backend set; name resolution vs request distribution; observed value vs evaluation/notification.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.aws.amazon.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

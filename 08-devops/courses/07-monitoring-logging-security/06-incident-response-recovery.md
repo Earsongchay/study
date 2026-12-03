@@ -1,22 +1,30 @@
-# Lesson 6 — Incident Response & Recovery
+# 6. Incident Response & Recovery
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Follow a structured process to investigate and recover from failures.
 
-## 1. Core concepts
+## Tutorial
 
-Incident response prioritizes impact, stabilization, diagnosis, recovery and learning. Establish a timeline, preserve relevant evidence, communicate status and verify service from user perspective. Blameless postmortems focus on systemic fixes.
+Incident response: detect, assess impact, stabilize, diagnose, recover, learn. Stop only lab nginx, not shared production. Record UTC time and baseline.
 
-## 2. Guided lab
+```bash
+date -u
+curl -I http://localhost
+sudo systemctl stop nginx
+curl -v http://localhost
+systemctl status nginx
+sudo journalctl -u nginx -n 30
+sudo ss -lntp
+sudo systemctl start nginx
+curl -I http://localhost
+```
 
-Stop lab nginx or scale lab deployment to zero. Record detection time, affected endpoint, evidence from metrics/logs, mitigation, recovery and follow-up. Restore and confirm curl plus alert resolution. Restore dummy backup and compare checksum. Avoid resource exhaustion on shared hosts.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Expect HTTP 200 after recovery. Exporter up may remain 1 while web down; use HTTP probe. Write postmortem: impact, timeline, root cause, mitigation, verification, follow-up owner/date. Restore dummy backup and compare checksum. For 502 inspect upstream directly.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Simulate a stopped web service.
 - [ ] Simulate high CPU or low disk space in a safe lab.
@@ -26,38 +34,9 @@ Stop lab nginx or scale lab deployment to zero. Record detection time, affected 
 - [ ] Write an incident report with timeline, cause, resolution, and prevention.
 - [ ] Test a backup restoration process.
 
-**📺 YouTube search:** `incident postmortem example` · `sre incident response`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Simulate an incident: describe symptoms only, and I'll investigate."*
-- *"Review my incident report and tell me what's missing."*
-
-## 4. Troubleshooting exercise
-
-Monitoring is green but users report errors: verify external request path, DNS/TLS, synthetic checks and application behavior; don't assume dashboard covers everything.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Mitigation vs root cause?
-2. What proves recovery?
-3. What makes a good follow-up?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Reduce impact vs underlying cause; user-path checks; concrete owner/action and validation.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://prometheus.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

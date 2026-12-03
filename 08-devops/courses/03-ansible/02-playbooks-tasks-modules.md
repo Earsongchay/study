@@ -1,22 +1,37 @@
-# Lesson 2 — Playbooks, Tasks & Modules
+# 2. Playbooks, Tasks & Modules
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Write playbooks that automate common server administration tasks.
 
-## 1. Core concepts
+## Tutorial
 
-Playbooks describe desired state in YAML; tasks use modules such as apt, copy, user and service. Idempotent modules avoid unnecessary changes. become escalates privileges; prefer modules over shell commands.
+Playbooks declare desired state; modules compare actual and desired. Create site.yml next to inventory.ini.
 
-## 2. Guided lab
+```yaml
+- hosts: web
+  become: true
+  tasks:
+    - ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - ansible.builtin.copy:
+        content: "Ansible lab\n"
+        dest: /var/www/html/index.html
+        mode: '0644'
+    - ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+```
 
-Create a playbook targeting web, `become: true`, tasks using `ansible.builtin.apt` with name nginx and state present, `ansible.builtin.service` with name nginx and state started/enabled true. Run `ansible-playbook -i inventory.ini site.yml --syntax-check`, execute, repeat and compare changed counts.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Run ansible-playbook -i inventory.ini site.yml --syntax-check then actual run (-K if sudo password needed). Repeat, expect changed=0 if cache valid. curl target. Add file module state directory and user module for service account.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Create a playbook with multiple tasks.
 - [ ] Install and update packages.
@@ -26,38 +41,9 @@ Create a playbook targeting web, `become: true`, tasks using `ansible.builtin.ap
 - [ ] Run playbooks with check mode where supported.
 - [ ] Troubleshoot syntax and task failures.
 
-**📺 YouTube search:** `ansible playbook tutorial` · `ansible become check mode`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Turn these manual setup steps into a playbook, but let me write it first and review mine."*
-- *"Here is my failed playbook output. Help me understand the error with hints only."*
-
-## 4. Troubleshooting exercise
-
-A package task fails permission denied: review become, sudo access and task output; do not run everything as root unnecessarily.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. What is a play vs task?
-2. Why apt module over apt command?
-3. What is become?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Host-level plan vs action; idempotence; privilege escalation.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.ansible.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

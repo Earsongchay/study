@@ -1,22 +1,31 @@
-# Lesson 4 — Configuration & Persistent Storage
+# 4. Configuration & Persistent Storage
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Manage application configuration, sensitive values, and persistent data.
 
-## 1. Core concepts
+## Tutorial
 
-ConfigMaps hold non-sensitive configuration; Secrets store sensitive values, base64 is not encryption; restrict RBAC and enable encryption at rest as appropriate. PVC requests storage, PV supplies it, StorageClass provisions it.
+ConfigMap nonsecret config; Secret base64 not encryption; PVC requests PV storage. Create dummy config and secret via kubectl -n devops-lab create configmap lab-config --from-literal=MODE=lab and create secret generic lab-secret --from-literal=token=dummy. Inspect storageclass. Create PVC.
 
-## 2. Guided lab
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-data
+  namespace: devops-lab
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+```
 
-Create ConfigMap with `kubectl -n devops-lab create configmap app-config --from-literal=MODE=lab`. Create dummy Secret without real credentials. Mount config in sample workload. Inspect `kubectl get storageclass`; create PVC using supported class and mount at /data; write marker and replace pod to verify persistence.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Apply if default storage class exists. Create single pod with nginx, volumeMounts name data mountPath /data, volumes name data persistentVolumeClaim claimName lab-data. exec write marker, delete/recreate pod, read marker. Use envFrom configMapRef for config. Pending PVC: describe, events, class. Delete disposable PVC only after verification.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Create and mount a ConfigMap.
 - [ ] Create and use a Kubernetes Secret.
@@ -26,38 +35,9 @@ Create ConfigMap with `kubectl -n devops-lab create configmap app-config --from-
 - [ ] Mount persistent storage into a workload.
 - [ ] Verify that application data survives Pod replacement.
 
-**📺 YouTube search:** `kubernetes configmap secret` · `kubernetes persistent volume claim`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Explain why Kubernetes Secrets are not encrypted by default and what to do about it."*
-- *"Review my PVC and Deployment YAML for storage mistakes."*
-
-## 4. Troubleshooting exercise
-
-PVC Pending: inspect describe/events, storage class, access mode, capacity and topology. Never delete PVC with important data as a quick fix.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. ConfigMap vs Secret?
-2. PVC vs PV?
-3. Does base64 encrypt?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Non-sensitive vs sensitive; claim vs volume; no.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://kubernetes.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

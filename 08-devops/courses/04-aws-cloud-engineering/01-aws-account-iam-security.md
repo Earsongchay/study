@@ -1,22 +1,25 @@
-# Lesson 1 — AWS Account, IAM & Security
+# 1. AWS Account, IAM & Security
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand AWS access management and establish safe account practices.
 
-## 1. Core concepts
+## Tutorial
 
-AWS accounts isolate resources; IAM policies grant actions on resources subject to conditions and explicit denies. Roles supply temporary credentials. Root is exceptional; use MFA and federated access. Budgets alert but do not cap charges.
+AWS account isolates resources; IAM policies define actions/resources/conditions, explicit deny wins. Enable root MFA, avoid root keys, create budget alerts (not spending caps), use authorized IAM Identity Center temporary role. Install AWS CLI v2.
 
-## 2. Guided lab
+```bash
+aws configure sso --profile lab
+aws sso login --profile lab
+aws sts get-caller-identity --profile lab
+export AWS_PROFILE=lab
+```
 
-Enable root MFA and set a small budget alert; use an IAM Identity Center or authorized lab role. Configure CLI temporary credentials and `aws sts get-caller-identity`. Read a sample policy and identify Action, Resource, Effect. Do not create long-lived root keys.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Expect account and assumed role ARN. Example least privilege policy: Allow s3:GetObject on arn:aws:s3:::YOUR_BUCKET/*; ListBucket needs separate bucket ARN/action. DeleteObject is implicitly denied. Diagnose AccessDenied via caller, action, resource, boundaries and explicit deny.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Set up an AWS account.
 - [ ] Enable multi-factor authentication for the root account.
@@ -26,38 +29,9 @@ Enable root MFA and set a small budget alert; use an IAM Identity Center or auth
 - [ ] Understand access keys and why they must be protected.
 - [ ] Review the AWS shared responsibility model.
 
-**📺 YouTube search:** `aws iam tutorial for beginners` · `aws billing budget alerts`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review this IAM policy and tell me if it follows least privilege."*
-- *"Explain the difference between IAM users, roles and policies with a real scenario."*
-
-## 4. Troubleshooting exercise
-
-AccessDenied: identify caller, action, resource, region, policy boundaries and explicit deny; do not grant AdministratorAccess as a shortcut.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Role vs user?
-2. Does budget stop spending?
-3. What wins an explicit deny?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Temporary assumed identity vs persistent principal; no; explicit deny.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.aws.amazon.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

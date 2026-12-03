@@ -1,22 +1,35 @@
-# Lesson 4 — Modules & Reusability
+# 4. Modules & Reusability
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Build reusable infrastructure components.
 
-## 1. Core concepts
+## Tutorial
 
-Modules package resources behind inputs and outputs. Root calls child modules; providers are configured intentionally. Design small modules around coherent responsibilities, not every single resource.
+Modules package resources behind inputs/outputs. Create modules/lab-file/main.tf.
 
-## 2. Guided lab
+```hcl
+terraform {
+  required_providers {
+    local = {
+      source = "hashicorp/local"
+    }
+  }
+}
+variable "filename" { type = string }
+variable "content" { type = string }
+resource "local_file" "this" {
+  filename = var.filename
+  content = var.content
+}
+output "path" { value = local_file.this.filename }
+```
 
-Move local_file into `modules/lab-file/main.tf`; expose filename/content variables and output path. Call module twice with distinct names and paths. Run init and plan, inspect module addresses. Avoid moving existing real resources without planned state migration.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+In root call module "one" { source = "./modules/lab-file" (newline) filename = "one.txt" (newline) content = "one" }; repeat for two with distinct path. init, plan, apply, state list; expect module.one.local_file.this. Destroy. Use moved block when renaming existing addresses.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Create a Terraform module.
 - [ ] Pass input variables into a module.
@@ -25,38 +38,9 @@ Move local_file into `modules/lab-file/main.tf`; expose filename/content variabl
 - [ ] Call modules from a root configuration.
 - [ ] Organize a project into clear files and directories.
 
-**📺 YouTube search:** `terraform modules tutorial` · `terraform project structure`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Help me split this Terraform config into network and compute modules. Hints first."*
-- *"Review my module inputs and outputs. Are they clear and reusable?"*
-
-## 4. Troubleshooting exercise
-
-Module move proposes destroy/create: compare resource addresses and use reviewed moved blocks when appropriate.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Root vs child module?
-2. What makes module reusable?
-3. Why inspect plan after refactor?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Entry point vs called package; typed inputs and stable outputs; prevent replacement.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://developer.hashicorp.com/terraform/docs
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

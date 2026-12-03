@@ -1,22 +1,29 @@
-# Lesson 3 — State Management
+# 3. State Management
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand how Terraform tracks infrastructure and how to protect state.
 
-## 1. Core concepts
+## Tutorial
 
-State is critical and may contain secrets. Remote backends share state and may support locking; access controls and versioning matter. Do not edit state casually or run concurrent applies.
+State may contain secrets; lock prevents concurrent writers. Inspect terraform state list and state show privately. Create dedicated private versioned encrypted S3 bucket separately if budget permits. Modern Terraform supports S3 lockfile.
 
-## 2. Guided lab
+```hcl
+terraform {
+  backend "s3" {
+    bucket = "YOUR_STATE_BUCKET"
+    key = "lab/terraform.tfstate"
+    region = "YOUR_REGION"
+    use_lockfile = true
+  }
+}
+```
 
-Use local example `terraform state list` and `terraform state show`. Study S3 backend configuration with versioning, encryption and supported locking; provision only a budgeted private sandbox bucket if needed. Migrate with `terraform init -migrate-state` only after backup and review.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Check CLI version support, substitute values, back up state securely, terraform init -migrate-state. Never embed credentials. If lock held identify active writer; force-unlock only when verified abandoned. Restore known-good version if state lost, compare inventory and plan. Destroy before deleting backend.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Inspect a Terraform state file in a local lab.
 - [ ] Understand the relationship between configuration and state.
@@ -26,38 +33,9 @@ Use local example `terraform state list` and `terraform state show`. Study S3 ba
 - [ ] Never commit state files or secrets to a public repository.
 - [ ] Practice safe state backup and recovery concepts.
 
-**📺 YouTube search:** `terraform state explained` · `terraform remote state s3 locking`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"What could go wrong if two people run terraform apply at the same time?"*
-- *"Explain why state files contain secrets and how to protect them."*
-
-## 4. Troubleshooting exercise
-
-Lock contention: identify active run and wait; force-unlock only after verifying no active writer. Recover from versioned backup in isolated lab.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why lock state?
-2. Can state contain credentials?
-3. Why never delete state to fix drift?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Prevent concurrent writes; yes; orphaning/duplicate resources.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://developer.hashicorp.com/terraform/docs
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

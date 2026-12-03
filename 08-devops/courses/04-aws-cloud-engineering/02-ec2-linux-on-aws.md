@@ -1,22 +1,27 @@
-# Lesson 2 — EC2 & Linux on AWS
+# 2. EC2 & Linux on AWS
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Launch, access, and manage virtual servers in AWS.
 
-## 1. Core concepts
+## Tutorial
 
-EC2 is virtual compute; AMIs define starting images, EBS persists block data, security groups are stateful firewalls. Instance roles provide AWS credentials. Stopping instances may leave charged volumes or IPs.
+EC2 is virtual compute, AMI initial image, EBS persistent disk, SG stateful firewall. In sandbox console Launch instance: Ubuntu LTS architecture-compatible AMI, low-cost type after pricing check, encrypted gp3 disk, key pair, SSH only from your IP. Public subnet needs IGW route and public address.
 
-## 2. Guided lab
+```bash
+chmod 400 lab.pem
+ssh -i lab.pem ubuntu@PUBLIC_IP
+sudo apt update
+sudo apt install -y nginx
+systemctl status nginx
+curl -I http://localhost
+```
 
-In sandbox, choose low-cost instance after pricing check, attach minimal role if needed, restrict SSH to your IP or use authorized Session Manager. Connect, run `uname -a`, `df -h`, install lab nginx, inspect status. Terminate and verify volumes/public IP resources are removed.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Expect HTTP 200. Verify host fingerprint. Inspect EBS and metrics. SSH timeout: instance state, IP, route, SG, NACL, listener. Terminate instance, verify volumes and unused IPs removed; stopping alone may leave costs.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Launch an EC2 instance using a suitable low-cost option.
 - [ ] Select and understand an Amazon Machine Image.
@@ -26,38 +31,9 @@ In sandbox, choose low-cost instance after pricing check, attach minimal role if
 - [ ] Review instance status checks and system logs.
 - [ ] Stop or terminate lab resources when finished.
 
-**📺 YouTube search:** `aws ec2 tutorial` · `aws security groups explained`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Before I start this EC2 lab, list every resource that can cost money and how to delete it."*
-- *"I can't SSH into my EC2 instance. Give me a troubleshooting checklist."*
-
-## 4. Troubleshooting exercise
-
-SSH timeout: inspect instance state, route, public IP, security group, NACL and host firewall. Use console/SSM if configured.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. AMI vs instance?
-2. Does stop remove EBS?
-3. Why instance role?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Image vs running VM; no; temporary credentials without hardcoded keys.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.aws.amazon.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

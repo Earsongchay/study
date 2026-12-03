@@ -1,22 +1,32 @@
-# Lesson 5 — Security & Operational Practices
+# 5. Security & Operational Practices
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Apply practical security controls to servers and workloads.
 
-## 1. Core concepts
+## Tutorial
 
-Defense in depth combines access control, patching, network restrictions, secrets management, secure images and backups. Least privilege is scoped to required tasks; scans inform risk but are not proof of safety.
+Defense in depth: least privilege, patching, network controls, secrets, image scanning and tested backups. Inspect lab host, scan image with approved Trivy installation.
 
-## 2. Guided lab
+```bash
+sudo ss -lntp
+sudo ufw status verbose
+getent group sudo
+apt list --upgradable
+trivy image nginx:alpine
+mkdir -p ~/devops-lab/backup
+sudo tar -czf ~/devops-lab/backup/nginx.tgz -C /etc nginx
+sudo chmod 600 ~/devops-lab/backup/nginx.tgz
+sudo mkdir -p /tmp/devops-restore
+sudo tar -xzf ~/devops-lab/backup/nginx.tgz -C /tmp/devops-restore
+sudo diff -r /etc/nginx /tmp/devops-restore/nginx
+```
 
-Review lab `ss -lntp`, firewall, SSH settings and users. Scan a sample image with an approved tool such as Trivy following official install instructions; classify findings by severity/exploitability and update base image. Back up a dummy config and restore to a different path. Record controls and exceptions.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Review CVE package, fixed version, exploitability; update/rescan. Protect backup, restore separately. Docker socket access effectively host control; remove unnecessary mounts. Record patch/backup cadence.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Review SSH hardening and account access.
 - [ ] Review firewall rules and exposed ports.
@@ -26,38 +36,9 @@ Review lab `ss -lntp`, firewall, SSH settings and users. Scan a sample image wit
 - [ ] Review container image sources and avoid unnecessary privileges.
 - [ ] Document backup requirements and recovery steps.
 
-**📺 YouTube search:** `linux server security checklist` · `container image vulnerability scanning trivy`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review my server setup against a basic security checklist."*
-- *"Explain how to scan container images for vulnerabilities and what to do with the results."*
-
-## 4. Troubleshooting exercise
-
-A scan reports critical CVE: verify affected package, exploitability, fixed versions and update/test plan; do not blindly ignore or claim remediation.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why non-root containers?
-2. Why restore test?
-3. Does masking guarantee secrets safe?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Reduce impact; prove backups usable; no.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://prometheus.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

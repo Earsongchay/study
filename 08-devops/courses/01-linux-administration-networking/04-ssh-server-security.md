@@ -4,43 +4,74 @@
 
 **Objective:** Secure remote server access and apply basic host security.
 
-## 1. Core concepts
+## 1. SSH architecture
+Client initiates encrypted connection to server port 22 by default. Host key authenticates server; user key authenticates client. Verify server fingerprint through trusted console; never accept an unexpected changed key blindly.
+On Ubuntu VM:
+```bash
+sudo apt install -y openssh-server ufw
+sudo systemctl enable --now ssh
+ip -br addr
+sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+On Mac/client:
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/devops_lab
+ssh -i ~/.ssh/devops_lab USER@VM_IP
+```
+Replace USER and VM_IP. First connection may require password and fingerprint verification. Install public key with ssh-copy-id if installed, or:
+```bash
+cat ~/.ssh/devops_lab.pub | ssh USER@VM_IP 'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys'
+ssh -o IdentitiesOnly=yes -i ~/.ssh/devops_lab USER@VM_IP
+```
+Never copy private key to server. Use passphrase and ssh-agent if needed.
 
-SSH proves server identity through host keys and authenticates clients via keys or passwords. Private keys stay with the client. Firewall rules filter network traffic; cloud security groups are separate. Keep console access and a second session during changes.
+## 2. Client configuration
+Add to ~/.ssh/config on client (replace placeholders):
+```text
+Host devops-lab
+    HostName VM_IP
+    User USER
+    IdentityFile ~/.ssh/devops_lab
+    IdentitiesOnly yes
+```
+chmod 600 ~/.ssh/config; ssh devops-lab. ssh -v devops-lab diagnoses negotiation and authentication.
 
-## 2. Guided lab
+## 3. Harden safely
+Keep VM console and two SSH sessions. Verify key-only login and sudo before disabling passwords. On VM create /etc/ssh/sshd_config.d/00-devops-lab.conf using sudoedit:
+```text
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+```
+```bash
+sudo sshd -t
+sudo sshd -T | grep -E 'permitrootlogin|passwordauthentication|kbdinteractiveauthentication'
+sudo systemctl reload ssh
+```
+Open a fresh session before closing existing one. If effective values differ, inspect other configuration and Match blocks. Restore from console if locked out.
 
-Generate a lab key with `ssh-keygen -t ed25519 -f ~/.ssh/devops_lab`; copy the public key using `ssh-copy-id -i ~/.ssh/devops_lab.pub USER@HOST` where available. Verify a fresh key login. On the VM, inspect `sudo sshd -T`, `sudo ss -lntp`, and `sudo ufw status`. Allow your actual SSH port/source before enabling UFW; validate changes with `sudo sshd -t`, reload ssh, verify a second connection before closing the first.
+## 4. Firewall
+UFW is a host firewall; provider security groups are additional layers. On VM allow actual client IP and SSH port before enabling:
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow from CLIENT_IP to any port 22 proto tcp
+sudo ufw status numbered
+sudo ufw enable
+sudo ufw status verbose
+sudo ss -lntp
+```
+Replace CLIENT_IP; ensure console access. Allow HTTP only when needed. Do not expose admin services to the internet.
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+## Exercise and solution
+Diagnose SSH timeout vs permission denied. Timeout suggests network path/firewall/listener; permission denied means server reached but auth failed.
+<details><summary>Diagnostic commands</summary>
 
-## 3. Independent practice
+Client: ssh -vv devops-lab. VM console: sudo ss -lntp, sudo ufw status numbered, sudo journalctl -u ssh -n 50. Check ~/.ssh/authorized_keys ownership and mode 600, ~/.ssh mode 700. Restore known-good firewall/config through console and test fresh login.
+</details>
 
-**Practice exercises:**
-
-- [ ] Generate an SSH key pair.
-- [ ] Configure SSH key-based authentication.
-- [ ] Connect to a VPS using SSH.
-- [ ] Review SSH server settings and apply basic hardening in a lab.
-- [ ] Configure UFW firewall rules.
-- [ ] Inspect listening ports using `ss`.
-- [ ] Test access after changing firewall rules; keep a recovery route so you do not lock yourself out.
-- [ ] Review user access and remove accounts or keys that are no longer needed.
-
-**📺 YouTube search:** `ssh key authentication setup ubuntu` · `ufw firewall tutorial`
-
-**🤖 AI prompts:**
-
-- *"Review my sshd_config and tell me which hardening settings matter most and why."*
-- *"Walk me through a safe order for changing SSH and firewall settings so I don't lock myself out."*
-
-## 4. Troubleshooting exercise
-
-SSH fails after a firewall update. Use VM console, verify listening socket, firewall and cloud security group; restore the known-good rule. Do not disable passwords until keys and recovery are tested.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
+## Review quiz
 
 1. What is shared with a server, public or private key?
 2. What does ss -lntp show?
@@ -53,7 +84,7 @@ Public key; listening TCP sockets and processes when permitted; prevent lockout.
 
 </details>
 
-## 6. Completion evidence
+## Completion checklist
 
 - [ ] I can explain the key concepts without notes.
 - [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.

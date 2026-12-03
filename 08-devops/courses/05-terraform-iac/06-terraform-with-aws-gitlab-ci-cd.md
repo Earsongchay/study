@@ -1,22 +1,37 @@
-# Lesson 6 — Terraform with AWS & GitLab CI/CD
+# 6. Terraform with AWS & GitLab CI/CD
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Provision AWS infrastructure through a controlled workflow.
 
-## 1. Core concepts
+## Tutorial
 
-IaC pipelines validate and plan on changes; apply should use reviewed plan, protected environment and temporary scoped credentials. Terraform creates cloud resources that may cost money even after a failed apply.
+Use authorized temporary AWS credentials and verify sts identity. Create fresh Terraform project.
 
-## 2. Guided lab
+```hcl
+terraform {
+  required_providers {
+    aws = {
+      source = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+provider "aws" { region = "ap-southeast-1" }
+resource "aws_vpc" "lab" {
+  cidr_block = "10.30.0.0/16"
+}
+resource "aws_subnet" "lab" {
+  vpc_id = aws_vpc.lab.id
+  cidr_block = "10.30.1.0/24"
+}
+```
 
-Build a sandbox VPC with Terraform and explicit CIDR inputs; add outputs, run fmt/validate/plan. In GitLab use versioned Terraform environment, protected manual apply and CI identity federation when configured. Treat plan artifact as sensitive and short-lived. Run destroy in sandbox, verify AWS inventory afterward.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+init/fmt/validate/plan/apply, inspect console, destroy. CI validation uses init -backend=false, fmt -check, validate; protected plan/apply with remote state, federated identity, restricted short-lived plan artifact and manual approval. Change subnet CIDR, inspect replacement plan, revert.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Provision a VPC and subnets with Terraform.
 - [ ] Provision security groups and EC2 resources.
@@ -27,38 +42,9 @@ Build a sandbox VPC with Terraform and explicit CIDR inputs; add outputs, run fm
 - [ ] Protect credentials and state.
 - [ ] Use approval controls before applying infrastructure changes.
 
-**📺 YouTube search:** `terraform gitlab ci pipeline` · `terraform plan approval pipeline`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Help me design a GitLab pipeline with fmt, validate, plan and a manual apply."*
-- *"Review how my pipeline handles AWS credentials and state."*
-
-## 4. Troubleshooting exercise
-
-Apply partially fails: inspect state and cloud inventory, correct root cause and re-plan; never blindly reapply destructive changes.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why restrict apply?
-2. Can plan expose secrets?
-3. What after failed destroy?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Controls changes; yes; inspect remaining cloud resources and resolve dependencies.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://developer.hashicorp.com/terraform/docs
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

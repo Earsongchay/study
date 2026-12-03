@@ -1,22 +1,31 @@
-# Lesson 3 — Alerting
+# 3. Alerting
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Detect important failures and notify the appropriate person.
 
-## 1. Core concepts
+## Tutorial
 
-Alert rules evaluate expressions; a for duration reduces transient noise. Alertmanager groups, routes and silences notifications. Good alerts are actionable, include context and prioritize user impact.
+Alert rule evaluates expression, for duration reduces noise. Alertmanager routes/groups notifications. Create /etc/prometheus/lab-rules.yml.
 
-## 2. Guided lab
+```yaml
+groups:
+  - name: lab
+    rules:
+      - alert: NodeExporterDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Node exporter unavailable
+```
 
-Add lab rule `expr: up == 0` with `for: 1m`, labels severity and annotations. Validate using promtool. Configure a private test receiver without committing credentials. Stop only lab exporter; observe pending/firing, restart and verify resolution. Add disk and CPU rules with appropriate thresholds.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Add rule_files entry to prometheus.yml, promtool check rules/config, restart. Install Alertmanager, configure private receiver route and Prometheus alerting target localhost:9093. Stop exporter, observe pending/firing, restart and resolve. Test authorized notification receiver without committing credentials. Disk alert expression avail/size*100 < 10; do not fill disk.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Understand alert rules and alert states.
 - [ ] Configure an alert for high CPU usage.
@@ -26,38 +35,9 @@ Add lab rule `expr: up == 0` with `for: 1m`, labels severity and annotations. Va
 - [ ] Trigger a test alert and verify the notification path.
 - [ ] Review alert quality and reduce noisy alerts.
 
-**📺 YouTube search:** `alertmanager tutorial` · `grafana alerting tutorial`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Help me write alert rules for high CPU, low disk and a down target. Let me try first."*
-- *"Explain what makes an alert noisy and how to fix it."*
-
-## 4. Troubleshooting exercise
-
-Alert fires but no notification: check rule state, Alertmanager connectivity, routes, silences and receiver logs.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Pending vs firing?
-2. Why use for?
-3. Why group alerts?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Waiting vs active; reduce transient noise; avoid notification storms.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://prometheus.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

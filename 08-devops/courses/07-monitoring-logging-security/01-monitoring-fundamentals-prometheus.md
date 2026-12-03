@@ -1,22 +1,25 @@
-# Lesson 1 — Monitoring Fundamentals & Prometheus
+# 1. Monitoring Fundamentals & Prometheus
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand metrics collection and build a basic monitoring system.
 
-## 1. Core concepts
+## Tutorial
 
-Metrics are numeric time series; logs record events; traces connect distributed operations. Prometheus scrapes targets and stores labeled samples. Counter increases except reset, gauge changes both ways; rate estimates counter rate.
+Metrics numeric series, logs events, traces distributed request path. Prometheus scrapes targets; counters increase except reset, gauges vary. On disposable Ubuntu install packages.
 
-## 2. Guided lab
+```bash
+sudo apt update
+sudo apt install -y prometheus prometheus-node-exporter
+sudo systemctl status prometheus prometheus-node-exporter
+sudo promtool check config /etc/prometheus/prometheus.yml
+```
 
-Start Prometheus and Node Exporter in a disposable environment following official install docs; configure scrape target (reachable from Prometheus, not blindly localhost across containers). Verify targets and query `up`, `rate(node_cpu_seconds_total{mode="idle"}[5m])`, `node_memory_MemAvailable_bytes`. Keep endpoints private.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Ensure scrape_configs includes job_name: node and static_configs targets: ['localhost:9100']; preserve existing jobs. Restart Prometheus. SSH forward 9090 privately, open /targets. Query up, rate(node_cpu_seconds_total{mode="idle"}[5m]), node_memory_MemAvailable_bytes. Stop exporter, wait up=0, restart.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Understand metrics, logs, and traces at a high level.
 - [ ] Install Prometheus in a lab.
@@ -26,38 +29,9 @@ Start Prometheus and Node Exporter in a disposable environment following officia
 - [ ] Use basic PromQL queries.
 - [ ] Troubleshoot a target that is down.
 
-**📺 YouTube search:** `prometheus tutorial for beginners` · `promql basics`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Write 5 PromQL practice questions for CPU, memory and disk, and check my queries."*
-- *"My Prometheus target shows DOWN. Give me a troubleshooting checklist."*
-
-## 4. Troubleshooting exercise
-
-Target DOWN: check target address from Prometheus network, port, firewall, scrape path and exporter logs.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Counter vs gauge?
-2. What does up=0 mean?
-3. Why rate for counters?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Monotonic except reset vs varying value; scrape failed; estimate per-second change.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://prometheus.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

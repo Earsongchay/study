@@ -4,42 +4,87 @@
 
 **Objective:** Manage running processes and troubleshoot Linux services.
 
-## 1. Core concepts
+## 1. Processes and signals
+A program is executable code; a process is a running instance with PID, memory and open files. A thread shares process resources. Linux schedules runnable tasks.
+```bash
+sleep 300 &
+pid=$!
+ps -p "$pid" -o pid,ppid,stat,cmd
+jobs
+kill -TERM "$pid"
+ps -p "$pid"
+top
+```
+q exits top. SIGTERM requests graceful exit; SIGKILL cannot be handled and is a last resort. Use ps -ef for all processes and pgrep -a NAME to search.
 
-Processes have PIDs, parents, signals and resource use. A systemd unit describes a service; start affects now, enable affects boot. journalctl filters the system journal. Disk capacity and inode exhaustion are separate issues.
+## 2. Systemd services
+PID 1 is usually systemd on Ubuntu Server. A unit describes a service or other resource. start/stop change current state; enable/disable change boot behavior.
+```bash
+sudo apt update
+sudo apt install -y nginx
+systemctl status nginx --no-pager
+sudo systemctl enable --now nginx
+systemctl is-active nginx
+systemctl is-enabled nginx
+curl -I http://localhost
+```
+Expected active, enabled, HTTP 200. If port 80 already occupied, inspect sudo ss -lntp before proceeding.
 
-## 2. Guided lab
+## 3. Create your own service
+```bash
+sudo tee /etc/systemd/system/devops-lab.service >/dev/null <<'EOF'
+[Unit]
+Description=DevOps lab service
+[Service]
+Type=simple
+ExecStart=/usr/bin/sleep infinity
+User=nobody
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl start devops-lab
+systemctl status devops-lab --no-pager
+sudo journalctl -u devops-lab -n 20 --no-pager
+```
+daemon-reload reads changed unit definitions. Restart applies changed service settings. Logs can be filtered with --since today or -f (Ctrl+C exits).
 
-Use `sleep 300 &`, `jobs`, `ps -ef`, `kill %1` in the same interactive shell. On Ubuntu install nginx in the lab, then `systemctl status nginx`, `sudo systemctl enable --now nginx`, `sudo journalctl -u nginx -n 30`, `df -h`, `df -i`, `du -sh /var/log`, `free -h`. Stop and restart only lab nginx; verify with `curl -I http://localhost`.
+## 4. Resource diagnostics
+```bash
+df -h
+df -i
+du -sh ~/devops-lab
+free -h
+uptime
+ps -eo pid,comm,%mem,%cpu --sort=-%cpu | head
+```
+df shows filesystem capacity, du sums file sizes, df -i checks inodes. free available is more useful than free alone because cache can be reclaimed. Load average is not a CPU percentage.
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+## 5. Break and repair
+On the disposable VM stop nginx, then curl localhost. Expect connection refused if no other listener. Inspect systemctl status nginx and journalctl -u nginx. Start nginx and verify HTTP. For invalid configuration, nginx -t reports syntax before reload.
 
-## 3. Independent practice
+## Exercise and solution
+Make devops-lab fail by temporarily changing ExecStart to /nonexistent using sudoedit, daemon-reload and restart. Diagnose, restore and verify.
+<details><summary>Solution</summary>
 
-**Practice exercises:**
+```bash
+systemctl status devops-lab --no-pager
+sudo journalctl -u devops-lab -n 30 --no-pager
+sudoedit /etc/systemd/system/devops-lab.service
+# restore ExecStart=/usr/bin/sleep infinity
+sudo systemctl daemon-reload
+sudo systemctl reset-failed devops-lab
+sudo systemctl restart devops-lab
+systemctl is-active devops-lab
+sudo systemctl disable --now devops-lab
+sudo rm /etc/systemd/system/devops-lab.service
+sudo systemctl daemon-reload
+```
+Expected active before cleanup. A 203/EXEC error indicates executable launch failure.
+</details>
 
-- [ ] Inspect processes using `ps`, `top`, and `htop`.
-- [ ] Find and stop a process safely.
-- [ ] Manage services using `systemctl`.
-- [ ] Enable a service to start at boot.
-- [ ] Inspect system logs using `journalctl`.
-- [ ] Check disk and memory usage using `df`, `du`, and `free`.
-- [ ] Stop a lab service, investigate why it failed, and restore it.
-
-**📺 YouTube search:** `systemctl journalctl tutorial` · `linux process management ps top`
-
-**🤖 AI prompts:**
-
-- *"Explain what systemd does at boot and how systemctl and journalctl fit together."*
-- *"Create a broken-service scenario for me to diagnose with journalctl. Describe symptoms only."*
-
-## 4. Troubleshooting exercise
-
-Nginx won't start after a configuration change. Run `sudo nginx -t`, inspect status and logs, restore the known-good config, then verify HTTP.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
+## Review quiz
 
 1. What differs between enable and start?
 2. Why prefer SIGTERM to SIGKILL?
@@ -52,7 +97,7 @@ Boot vs immediate state; graceful cleanup; filesystem usage vs file/directory us
 
 </details>
 
-## 6. Completion evidence
+## Completion checklist
 
 - [ ] I can explain the key concepts without notes.
 - [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.

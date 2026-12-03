@@ -1,30 +1,11 @@
 # May 2027 — Kubernetes & Helm
 
-**Main goal:** Understand container orchestration and deploy and manage applications on Kubernetes.
+Read the lessons in order. Use disposable labs, protect credentials, check cloud pricing and clean up resources. Complete the capstone after the lessons.
 
-**📺 Recommended YouTube channels:**
-
-- **TechWorld with Nana** — Kubernetes crash course and Helm tutorials.
-- **KodeKloud** — Kubernetes for beginners with hands-on labs.
-- **freeCodeCamp.org** — Full Kubernetes courses.
-
-## Prerequisites
-
-Docker-compatible local runtime, kind or minikube, kubectl and Helm; use a disposable local cluster.
-
-Official reference: https://kubernetes.io/docs/
-
-## Lessons
-
-- [ ] [Lesson 1: Kubernetes Architecture & Setup](./01-kubernetes-architecture-setup.md)
-- [ ] [Lesson 2: Pods, Deployments & ReplicaSets](./02-pods-deployments-replicasets.md)
-- [ ] [Lesson 3: Services & Application Networking](./03-services-application-networking.md)
-- [ ] [Lesson 4: Configuration & Persistent Storage](./04-configuration-persistent-storage.md)
-- [ ] [Lesson 5: Reliability & Resource Management](./05-reliability-resource-management.md)
-- [ ] [Lesson 6: Helm & Basic RBAC](./06-helm-basic-rbac.md)
-
-- [ ] [Monthly capstone](./07-capstone.md)
-
-## Study routine
-
-Plan roughly 4–5 hours per objective including practice, plus capstone time. Use the original roadmap weekly routine and repeat any lesson you cannot reproduce. Record progress here only after demonstrating the skill.
+- [ ] [01-kubernetes-architecture-setup](./01-kubernetes-architecture-setup.md)
+- [ ] [02-pods-deployments-replicasets](./02-pods-deployments-replicasets.md)
+- [ ] [03-services-application-networking](./03-services-application-networking.md)
+- [ ] [04-configuration-persistent-storage](./04-configuration-persistent-storage.md)
+- [ ] [05-reliability-resource-management](./05-reliability-resource-management.md)
+- [ ] [06-helm-basic-rbac](./06-helm-basic-rbac.md)
+- [ ] [Capstone](07-capstone.md)

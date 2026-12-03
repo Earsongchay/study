@@ -1,22 +1,30 @@
-# Lesson 6 — Docker Build & Automated Deployment
+# 6. Docker Build & Automated Deployment
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Build an application image and deploy it to a VPS through GitLab CI/CD.
 
-## 1. Core concepts
+## Tutorial
 
-A Dockerfile builds immutable image layers. Tag images by commit SHA and preferably deploy a digest; registry stores images. Deployment should use constrained credentials, health checks and rollback to prior immutable image.
+Create index.html with hello and Dockerfile containing FROM nginx:alpine and COPY index.html /usr/share/nginx/html/index.html. Build locally then publish using a dedicated trusted runner with Docker access (effectively root).
 
-## 2. Guided lab
+```bash
+docker build -t lab-web:local .
+docker run --rm -d --name lab-web -p 127.0.0.1:8080:80 lab-web:local
+curl http://localhost:8080
+docker stop lab-web
+# CI job script, with GitLab registry enabled:
+echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+docker logout "$CI_REGISTRY"
+```
 
-Create a minimal web image with `FROM nginx:alpine` and `COPY index.html /usr/share/nginx/html/index.html`. Build locally, run on 127.0.0.1:8080, verify curl. Configure a dedicated, isolated image-building runner using an approved builder; authenticate registry with CI credentials; push commit tag. Deploy to a sandbox VPS via verified SSH host key, then check health and retain previous tag.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+On sandbox VPS use scoped read-only registry token, pull exact tag, run container behind Nginx. Automate via verified SSH host key and protected manual deploy job. Retain prior tag, rollback by replacing container with prior image and curl. Never expose Docker socket to untrusted jobs.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Create a Dockerfile for a sample application.
 - [ ] Build the Docker image in a GitLab pipeline.
@@ -27,38 +35,9 @@ Create a minimal web image with `FROM nginx:alpine` and `COPY index.html /usr/sh
 - [ ] Add a basic rollback or recovery procedure.
 - [ ] Review runner isolation, permissions, and security risks.
 
-**📺 YouTube search:** `gitlab ci docker build push registry` · `gitlab ci deploy to vps ssh`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review my Dockerfile for size, security, and caching improvements."*
-- *"Help me design a simple rollback procedure for my VPS deployment. Let me propose one first."*
-
-## 4. Troubleshooting exercise
-
-New image responds with an error: inspect container logs and health, redeploy previous image, verify endpoint and record incident. Do not expose Docker socket to untrusted jobs.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why use commit SHA tags?
-2. What is registry vs runner?
-3. What makes rollback reliable?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Traceable versions; image store vs job executor; known previous image/config and tested health check.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.gitlab.com/ci/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

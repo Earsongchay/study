@@ -2,13 +2,6 @@
 
 **Main goal:** Become confident administering, securing, and troubleshooting Linux servers.
 
-**📺 Recommended YouTube channels:**
-
-- **Learn Linux TV** — Linux crash course series, server admin, SSH and UFW.
-- **NetworkChuck** — Beginner-friendly Linux and networking explanations.
-- **Practical Networking** — Subnetting, IP addressing and how networks work.
-- **freeCodeCamp.org** — Long full courses when you want one structured video.
-
 ## Prerequisites
 
 Ubuntu Server VM (on macOS, use an architecture-compatible VM) or disposable VPS; non-root account with sudo; snapshot before changes.
@@ -28,4 +21,4 @@ Official reference: https://documentation.ubuntu.com/server/
 
 ## Study routine
 
-Plan roughly 4–5 hours per objective including practice, plus capstone time. Use the original roadmap weekly routine and repeat any lesson you cannot reproduce. Record progress here only after demonstrating the skill.
+Plan roughly 4–5 hours per objective including practice, plus capstone time. Read the tutorial, execute the lab, attempt exercises before opening solutions, and repeat any lesson you cannot reproduce. Record progress here only after demonstrating the skill.

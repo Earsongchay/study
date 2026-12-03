@@ -1,22 +1,30 @@
-# Lesson 6 — Deploy an Application on AWS
+# 6. Deploy an Application on AWS
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Combine AWS compute, networking, access control, and monitoring in one deployment.
 
-## 1. Core concepts
+## Tutorial
 
-A cloud deployment combines identity, network, compute, storage, app configuration and observability. Least privilege, cost control, repeatability and recovery matter more than service count.
+Deploy a lab app on EC2. Create /opt/devops-lab/index.html containing hello. Create /etc/systemd/system/devops-web.service.
 
-## 2. Guided lab
+```ini
+[Unit]
+Description=Lab web
+[Service]
+User=nobody
+WorkingDirectory=/opt/devops-lab
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind 127.0.0.1
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
+```
 
-Deploy a small sample web app on one sandbox EC2 instance, with restricted access and health endpoint. Record architecture, deployment commands, restart procedure, and estimated costs. If exposing publicly use controlled domain/TLS. Verify app, reboot/recover, and terminate all resources including volumes, snapshots, IPs and logs as appropriate.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+sudo systemctl daemon-reload; sudo systemctl enable --now devops-web; curl localhost:8080. Configure Nginx location / with proxy_pass http://127.0.0.1:8080; nginx -t and reload. Reboot verify. Stop app to simulate 502, inspect journalctl, restart. Python server lab only. Terminate all dedicated AWS resources.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Design a simple architecture for a sample application.
 - [ ] Deploy the application to EC2.
@@ -27,38 +35,9 @@ Deploy a small sample web app on one sandbox EC2 instance, with restricted acces
 - [ ] Document the architecture and security choices.
 - [ ] Delete or stop resources that are no longer needed.
 
-**📺 YouTube search:** `deploy web app on aws ec2` · `aws architecture diagram beginner`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review my AWS architecture for security, cost and single points of failure."*
-- *"Help me write a cleanup checklist so nothing keeps charging me after the lab."*
-
-## 4. Troubleshooting exercise
-
-After reboot app is unavailable: inspect service enablement, logs, environment, port and security groups. Document root cause.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Which parts are billable?
-2. Where should secrets live?
-3. What proves recovery?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Check region/service pricing; managed secrets/temporary roles; health checks and successful request after restoration.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.aws.amazon.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

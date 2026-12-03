@@ -1,22 +1,27 @@
-# Lesson 1 — Ansible Fundamentals
+# 1. Ansible Fundamentals
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand Ansible architecture and how it manages remote machines.
 
-## 1. Core concepts
+## Tutorial
 
-Ansible is agentless for typical Linux targets: control node connects over SSH and uses modules on managed nodes. Inventory groups hosts and defines connection variables. Ansible ping tests module execution, not ICMP.
+Ansible control node uses SSH and Python on managed hosts. Install in virtual environment; create inventory.ini with [web] then lab ansible_host=YOUR_IP ansible_user=YOUR_USER. Verify SSH fingerprint.
 
-## 2. Guided lab
+```bash
+python3 -m venv ~/ansible-lab
+source ~/ansible-lab/bin/activate
+pip install ansible
+ansible --version
+ansible -i inventory.ini web -m ping
+ansible -i inventory.ini web -m command -a 'uptime'
+```
 
-Install ansible in a virtual environment or pipx; create `inventory.ini` with `[web]` and `lab ansible_host=HOST ansible_user=USER`. Run `ansible -i inventory.ini web -m ping` and `ansible -i inventory.ini web -m ansible.builtin.command -a 'uptime'`. Verify host keys first.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Expect pong and uptime. Ansible ping tests module execution not ICMP. UNREACHABLE: check SSH, inventory, user, network. Add second host and target group.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Install Ansible on a control machine.
 - [ ] Explain control nodes, managed nodes, modules, and playbooks.
@@ -25,38 +30,9 @@ Install ansible in a virtual environment or pipx; create `inventory.ini` with `[
 - [ ] Run `ansible all -m ping` against the test inventory.
 - [ ] Run basic ad-hoc commands against managed hosts.
 
-**📺 YouTube search:** `ansible 101` · `ansible inventory ad hoc commands`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Explain control node, managed node, inventory, module and playbook using one simple example."*
-- *"Give me 5 ad-hoc command tasks to practice and check my commands."*
-
-## 4. Troubleshooting exercise
-
-UNREACHABLE: test SSH manually, check inventory host/user, key and routing; if SSH works inspect Python availability.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. What is an inventory?
-2. Is Ansible ping ICMP?
-3. Where does control run?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Host/group definitions; no; control machine.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.ansible.com/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

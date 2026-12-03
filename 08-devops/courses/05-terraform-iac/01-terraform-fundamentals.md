@@ -1,22 +1,33 @@
-# Lesson 1 — Terraform Fundamentals
+# 1. Terraform Fundamentals
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Understand Terraform's workflow and configuration language.
 
-## 1. Core concepts
+## Tutorial
 
-Terraform declares resources; providers implement API operations. init installs providers and configures backend; plan previews changes; apply executes. State maps configuration addresses to actual objects.
+Terraform declares desired resources, provider calls APIs, state maps addresses to objects. Install Terraform CLI. Create fresh main.tf.
 
-## 2. Guided lab
+```hcl
+terraform {
+  required_providers {
+    local = {
+      source = "hashicorp/local"
+      version = "~> 2.5"
+    }
+  }
+}
+resource "local_file" "lab" {
+  filename = "${path.module}/hello.txt"
+  content = "Hello Terraform\n"
+}
+```
 
-Start with a local-only example using a local provider and `local_file` resource (declare required provider, filename and content). Run `terraform init`, `fmt`, `validate`, `plan`, `apply`; modify content and inspect plan; `destroy` removes lab file. Keep .terraform and state out of Git.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Run terraform init, fmt, validate, plan, apply (review yes), cat hello.txt, state list. Change content and plan. Destroy after lab. Commit .terraform.lock.hcl; ignore .terraform/, *.tfstate*, plans and secret tfvars.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Install Terraform.
 - [ ] Configure the AWS provider.
@@ -26,38 +37,9 @@ Start with a local-only example using a local provider and `local_file` resource
 - [ ] Apply a small lab configuration.
 - [ ] Destroy lab resources when finished.
 
-**📺 YouTube search:** `terraform tutorial for beginners aws` · `terraform init plan apply`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Explain this terraform plan output line by line."*
-- *"Give me a small Terraform task and review my configuration when I'm done."*
-
-## 4. Troubleshooting exercise
-
-Provider init fails: inspect provider source, network and lockfile; do not delete state to resolve provider errors.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. What is state?
-2. plan vs apply?
-3. Why commit .terraform.lock.hcl?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Mapping to resources; preview vs mutate; provider version/checksum reproducibility.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://developer.hashicorp.com/terraform/docs
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

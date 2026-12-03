@@ -1,22 +1,32 @@
-# Lesson 3 — Services & Application Networking
+# 3. Services & Application Networking
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Expose workloads and understand how services communicate.
 
-## 1. Core concepts
+## Tutorial
 
-Services expose stable virtual addresses using selectors and endpoints. ClusterIP internal, NodePort node ports, LoadBalancer provider integration. Ingress requires an installed controller; DNS and TLS remain separate.
+Service provides stable virtual address and DNS; ClusterIP internal, NodePort exposes node port, LoadBalancer provider integration. Ingress needs controller. Create service.yaml.
 
-## 2. Guided lab
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: devops-lab
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+```
 
-`kubectl -n devops-lab expose deployment web --port=80 --target-port=80`; `kubectl -n devops-lab port-forward svc/web 8080:80`; curl localhost:8080 in another terminal. Inspect service selector and EndpointSlices. Create Ingress only with a suitable local controller.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Apply; kubectl -n devops-lab get svc,endpointslices; port-forward svc/web 8080:80; curl localhost:8080. Test in-cluster DNS using kubectl -n devops-lab run curl-lab --rm -it --restart=Never --image=curlimages/curl -- curl http://web. Change selector to wrong, inspect empty endpoints, restore.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Create a ClusterIP Service.
 - [ ] Test communication between Pods.
@@ -26,38 +36,9 @@ Services expose stable virtual addresses using selectors and endpoints. ClusterI
 - [ ] Route traffic to an application.
 - [ ] Troubleshoot a Service with no healthy endpoints.
 
-**📺 YouTube search:** `kubernetes services explained` · `kubernetes ingress tutorial`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Explain ClusterIP, NodePort, LoadBalancer and Ingress, and when to use each."*
-- *"My Service has no endpoints. Help me find out why with hints only."*
-
-## 4. Troubleshooting exercise
-
-Change service selector to unmatched label in lab; inspect EndpointSlices, pod labels and readiness; restore selector.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Service vs Ingress?
-2. What is targetPort?
-3. Why no endpoints?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Stable service access vs HTTP routing; pod port; selector mismatch or unavailable endpoints.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://kubernetes.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

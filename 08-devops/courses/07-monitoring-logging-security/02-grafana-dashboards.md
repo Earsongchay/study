@@ -1,22 +1,25 @@
-# Lesson 2 — Grafana Dashboards
+# 2. Grafana Dashboards
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Turn collected metrics into useful operational dashboards.
 
-## 1. Core concepts
+## Tutorial
 
-Grafana queries data sources and visualizes series. Dashboards should answer operational questions: availability, saturation, latency and errors. Units and legends matter; excessive cardinality increases cost.
+Grafana visualizes data sources. Install from official package repo, enable grafana-server, SSH tunnel port 3000, change initial password. Add Prometheus URL http://localhost:9090 if same host, Save & test. Create panels.
 
-## 2. Guided lab
+```promql
+100 * (1 - avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])))
+100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})
+rate(node_network_receive_bytes_total[5m])
+```
 
-Connect Grafana to lab Prometheus using reachable URL. Create CPU usage panel with `100 * (1 - avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])))`; memory percentage from available/total; disk availability and network throughput panels. Set units and instance filter. Export sanitized dashboard JSON.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Set first three units percent, network bytes/sec; legends instance/device. Export sanitized JSON. No data: query directly in Prometheus, inspect time range, labels and URL.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Install Grafana.
 - [ ] Connect Prometheus as a data source.
@@ -25,38 +28,9 @@ Connect Grafana to lab Prometheus using reachable URL. Create CPU usage panel wi
 - [ ] Add useful labels and dashboard descriptions.
 - [ ] Build a dashboard that helps identify a resource bottleneck.
 
-**📺 YouTube search:** `node exporter grafana dashboard` · `grafana dashboard tutorial`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review my dashboard layout: what would help an on-call engineer most?"*
-- *"Explain which panel types fit CPU, disk, and network data."*
-
-## 4. Troubleshooting exercise
-
-Panel shows no data: run query in Prometheus, check data source URL, time range and labels.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why not plot raw CPU counter?
-2. Why label units?
-3. What is cardinality?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Cumulative not utilization; interpret values; number of distinct series/label combinations.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://prometheus.io/docs/
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.

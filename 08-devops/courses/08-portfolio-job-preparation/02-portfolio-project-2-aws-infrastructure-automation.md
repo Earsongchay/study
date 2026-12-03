@@ -1,22 +1,30 @@
-# Lesson 2 — Portfolio Project 2 — AWS Infrastructure Automation
+# 2. Portfolio Project 2 — AWS Infrastructure Automation
 
-[Course index](./README.md) · [All courses](../README.md)
+[Course index](README.md)
 
 **Objective:** Demonstrate the ability to provision and explain cloud infrastructure as code.
 
-## 1. Core concepts
+## Tutorial
 
-Cloud IaC portfolio demonstrates networking, identities, compute, reproducibility and costs. Choose smallest architecture meeting requirements; optional ALB/NAT/RDS may introduce unnecessary charges.
+Create infra/main.tf, variables.tf, outputs.tf, CI config, README. Reuse course 05 VPC/subnet and course 04 networking. Add IGW/routes only if public lab, restrict SG, encrypted compute, approved AMI. Use remote state and protected apply.
 
-## 2. Guided lab
+```bash
+terraform fmt -check
+terraform init
+terraform validate
+terraform plan
+# Review before apply:
+terraform apply
+terraform output
+# After verifying:
+terraform destroy
+```
 
-Create Terraform repo with VPC/subnets, security groups and budgeted compute; CI validates and plans, manual protected apply. Include architecture diagram, expected cost assumptions, outputs and destroy instructions. Verify from clean state in sandbox and remove all resources.
+## Verify and troubleshoot
 
-**Before running:** use a disposable environment, substitute your own lab-only placeholders, check versions against the official documentation, and record the output. Some examples are snippets or steps rather than complete scripts.
+Acceptance: architecture diagram, cost assumptions, verified endpoint, no leftover billable resources. Explain no NAT/ALB in budget lab; production may require private compute, HA and managed egress. Never publish state.
 
-## 3. Independent practice
-
-**Practice exercises:**
+## Practice checklist
 
 - [ ] Design an AWS architecture for a sample application.
 - [ ] Use Terraform to create a VPC and subnets.
@@ -27,38 +35,9 @@ Create Terraform repo with VPC/subnets, security groups and budgeted compute; CI
 - [ ] Add GitLab CI/CD validation and plan steps.
 - [ ] Document cost considerations and cleanup instructions.
 
-**📺 YouTube search:** `terraform aws project` · `aws architecture diagram tool`
+## Self-assessment
 
-**🤖 AI prompts:**
-
-- *"Review my Terraform repo structure and README for clarity."*
-- *"Ask me to explain my AWS design decisions and challenge weak points."*
-
-## 4. Troubleshooting exercise
-
-Plan shows unexpected replacement or cost: stop, inspect state and diff, fix architecture, re-plan before apply.
-
-Try a diagnosis before reading the guidance; record symptoms, commands, cause and fix. Restore the known-good lab state.
-
-## 5. Knowledge check
-
-1. Why these subnets?
-2. How prevent state leakage?
-3. How demonstrate cleanup?
-
-<details>
-<summary>Answer guide (open after attempting)</summary>
-
-Explain routing/isolation; private encrypted state and limited access; verify remaining resources and billing.
-
-</details>
-
-## 6. Completion evidence
-
-- [ ] I can explain the key concepts without notes.
-- [ ] I completed the roadmap exercises and saved sanitized evidence or documented any skipped paid/unsupported lab.
-- [ ] I diagnosed and repaired the failure.
-- [ ] I answered the quiz and reviewed mistakes.
-- [ ] I cleaned up lab resources and wrote my own notes.
-
-Official reference: https://docs.github.com/en
+- Explain the concept and why it is used.
+- Reproduce the example and compare the expected result above.
+- Diagnose the failure described above and record the fix.
+- Clean up dedicated resources; never expose credentials.
