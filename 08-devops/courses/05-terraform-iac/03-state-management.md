@@ -4,6 +4,22 @@
 
 **Objective:** Understand how Terraform tracks infrastructure and how to protect state.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** Why should secret tfvars be ignored?
+
+<details><summary>Check recall</summary>
+
+They may expose credentials in Git history.
+</details>
+
+**Learn and predict (8–12 min):** Read the tutorial below in small sections. Predict each command's effect before running it.
+
+**Guided practice (10 min):** Inspect local state privately, explain remote backend and locking.
+
+**Independent practice (10 min):** Attempt the challenge below without copying; open solution only afterward.
+
 ## Tutorial
 
 State may contain secrets; lock prevents concurrent writers. Inspect terraform state list and state show privately. Create dedicated private versioned encrypted S3 bucket separately if budget permits. Modern Terraform supports S3 lockfile.
@@ -39,3 +55,36 @@ Check CLI version support, substitute values, back up state securely, terraform 
 - Reproduce the example and compare the expected result above.
 - Diagnose the failure described above and record the fix.
 - Clean up dedicated resources; never expose credentials.
+
+
+## Independent challenge — transfer the skill
+
+Simulate recovery from missing state using a disposable local project, without applying while state is missing.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+Back up state securely, move lab state aside, inspect plan without applying, restore backup and re-plan. Never use this exercise on shared or cloud state.
+</details>
+
+## Common misconception and corrective example
+
+An unexpected create plan may mean state is missing. Stop and reconcile before applying.
+
+## Retrieval quiz — answer before opening
+
+Why lock state? Why version remote state? When force-unlock?
+
+<details><summary>Answers with explanations</summary>
+
+Prevent concurrent writes; recovery; only verified abandoned lock.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo independent challenge without notes.
+- [ ] Tomorrow: answer recall and quiz, retry missed steps.
+- [ ] In 3 days: repeat with a different lab input.
+- [ ] In 7 days: combine with [lesson 2](./02-variables-outputs-dependencies.md).
+- [ ] In 14 days: retest; target at least 80% and independent lab success.
+
+Record dates, scores, mistakes and next review in [progress log](PROGRESS.md).

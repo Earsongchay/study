@@ -4,6 +4,22 @@
 
 **Objective:** Manage server accounts and control access to files and directories.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What is the difference between a file and a directory?
+
+<details><summary>Check recall</summary>
+
+A directory contains entries and requires traversal permission to access them.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Create a lab file, set 640, inspect ls -l, then add group write with chmod g+w.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## 1. Identity and ownership
 Every process runs as a UID and groups. /etc/passwd contains account metadata; /etc/shadow contains restricted password hashes; /etc/group contains group definitions. Use account tools rather than editing these files.
 ```bash
@@ -91,3 +107,36 @@ Owner rwx, group r-x, others none; append without dropping groups; new files inh
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+A report must be readable by the owner and group, writable only by the owner and inaccessible to others. Set and verify its mode.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+chmod 640 report; ls -l should show -rw-r-----; use stat to inspect owner/group.
+</details>
+
+## Common misconception and corrective example
+
+If a file is readable but cannot be opened, check execute permission on parent directories with namei -l on Linux.
+
+## Retrieval quiz — answer before opening
+
+What does 750 mean? Why not chmod 777? What does -aG preserve?
+
+<details><summary>Answers with explanations</summary>
+
+Owner rwx, group r-x, others none; 777 grants unnecessary access; -a appends instead of replacing supplementary groups.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with [lesson 1](./01-linux-fundamentals.md) in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

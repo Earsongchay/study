@@ -4,6 +4,22 @@
 
 **Objective:** Understand how servers communicate and learn to diagnose network problems.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What does a listening TCP port tell you?
+
+<details><summary>Check recall</summary>
+
+A process is accepting connections locally; firewall/routes may still block remote access.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Run ip route, dig example.com A, curl -v and ss -lntp; identify layers.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## 1. Network model
 Ethernet/Wi-Fi transports frames on a link; IP routes packets; TCP provides reliable ordered streams; UDP sends datagrams; HTTP is application protocol; TLS encrypts/authenticates connections. A socket is address + port + protocol. DNS usually uses UDP/TCP 53.
 
@@ -76,3 +92,36 @@ Find subnet boundaries for 10.0.0.128/27; diagnose a site that resolves but retu
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+Work out the subnet 10.0.0.64/26, then diagnose DNS succeeds but HTTPS times out.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+64 addresses, network .64, broadcast .127, typical hosts .65–.126. Check route, destination port, firewalls and listener; DNS is already working.
+</details>
+
+## Common misconception and corrective example
+
+Avoid assuming ping proves website health: test HTTP with curl and inspect TCP/TLS stages.
+
+## Retrieval quiz — answer before opening
+
+What does NXDOMAIN mean? Why can ping fail while curl works? What is a gateway?
+
+<details><summary>Answers with explanations</summary>
+
+Name does not exist; ICMP may be filtered; next hop to other networks.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with [lesson 4](./04-ssh-server-security.md) in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

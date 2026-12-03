@@ -4,6 +4,22 @@
 
 **Objective:** Understand common AWS storage and managed database services.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What persists after deleting a Linux process?
+
+<details><summary>Check recall</summary>
+
+Files on persistent storage, not process memory.
+</details>
+
+**Learn and predict (8–12 min):** Read the tutorial below in small sections. Predict each command's effect before running it.
+
+**Guided practice (10 min):** Upload/download dummy object, verify cmp, inspect bucket privacy.
+
+**Independent practice (10 min):** Attempt the challenge below without copying; open solution only afterward.
+
 ## Tutorial
 
 S3 object storage, EBS block disk, RDS managed relational DB. Create unique private S3 bucket with public access blocked and default encryption. Replace YOUR_BUCKET.
@@ -37,3 +53,36 @@ Delete all versions/delete markers then bucket. EBS: attach small encrypted volu
 - Reproduce the example and compare the expected result above.
 - Diagnose the failure described above and record the fix.
 - Clean up dedicated resources; never expose credentials.
+
+
+## Independent challenge — transfer the skill
+
+Choose storage for uploaded images, OS disk and PostgreSQL database; define access boundaries.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+S3 for objects, EBS for boot disk, RDS for managed DB; private S3, scoped roles, encrypted disk, DB SG only app SG. Clean up versions and snapshots.
+</details>
+
+## Common misconception and corrective example
+
+Never format an unidentified EBS device. Verify device, attachment and absence of needed data first.
+
+## Retrieval quiz — answer before opening
+
+Object vs block? Is encryption authorization? Why private DB subnet?
+
+<details><summary>Answers with explanations</summary>
+
+Keyed objects vs disk; no; reduce network exposure.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo independent challenge without notes.
+- [ ] Tomorrow: answer recall and quiz, retry missed steps.
+- [ ] In 3 days: repeat with a different lab input or explain a budget-limited alternative.
+- [ ] In 7 days: combine with [lesson 3](./03-vpc-networking.md).
+- [ ] In 14 days: retest; target at least 80% and independent lab success.
+
+Record dates, scores, mistakes and next review in [progress log](PROGRESS.md).

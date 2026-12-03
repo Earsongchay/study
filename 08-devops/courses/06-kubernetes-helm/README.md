@@ -9,3 +9,7 @@ Read the lessons in order. Use disposable labs, protect credentials, check cloud
 - [ ] [05-reliability-resource-management](./05-reliability-resource-management.md)
 - [ ] [06-helm-basic-rbac](./06-helm-basic-rbac.md)
 - [ ] [Capstone](07-capstone.md)
+
+## Mastery-based study
+
+Use [PROGRESS.md](PROGRESS.md) to record independent lab evidence and quiz scores. Review at 1, 3, 7 and 14 days. Repeat missed objectives before advancing. No videos or AI tutor needed.

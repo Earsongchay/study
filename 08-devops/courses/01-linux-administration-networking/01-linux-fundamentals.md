@@ -4,6 +4,22 @@
 
 **Objective:** Understand the Linux environment and navigate the command line.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What directory are you in? Predict what cd .. changes.
+
+<details><summary>Check recall</summary>
+
+pwd prints current location; cd .. moves to its parent.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Navigate to /etc, inspect files, return home; make two files under ~/devops-lab/fundamentals and search them.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## Setup: Linux on your Mac
 Use an Ubuntu Server VM (ARM64 on Apple Silicon, AMD64 on Intel). Allocate 2 CPUs, 2–4 GB RAM and 20 GB disk. Install Ubuntu from its server ISO, create a normal user, and enable OpenSSH during installation if desired. A Docker container is fine for basic commands but not a replacement for a systemd server VM. On the VM:
 ```bash
@@ -125,3 +141,36 @@ Configuration vs changing data; prevent shell expansion; stdout of the left comm
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+Without notes, create a log with two ERROR lines and one INFO line; locate it by filename, then count matches.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+printf 'ERROR one\nINFO ready\nERROR two\n' > ~/devops-lab/fundamentals/review.log; find ~/devops-lab/fundamentals -name 'review.log'; grep -c ERROR ~/devops-lab/fundamentals/review.log prints 2.
+</details>
+
+## Common misconception and corrective example
+
+Confusing pipe and -exec: a pipe transmits text, whereas -exec receives matched paths. Try grep -n ERROR file versus find . -name '*.log' -exec grep -n ERROR {} +.
+
+## Retrieval quiz — answer before opening
+
+Why does find need a quoted glob? What does > do? What does grep exit 1 mean?
+
+<details><summary>Answers with explanations</summary>
+
+Quoting prevents shell expansion; > truncates/replaces file content; exit 1 means no matching line, not a syntax failure.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with the next lesson in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

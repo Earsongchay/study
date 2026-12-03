@@ -4,6 +4,22 @@
 
 **Objective:** Secure remote server access and apply basic host security.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** Why should a private key not be copied to the server?
+
+<details><summary>Check recall</summary>
+
+It proves client identity and must remain under client control.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Verify server host fingerprint in console; establish key login before changing settings.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## 1. SSH architecture
 Client initiates encrypted connection to server port 22 by default. Host key authenticates server; user key authenticates client. Verify server fingerprint through trusted console; never accept an unexpected changed key blindly.
 On Ubuntu VM:
@@ -93,3 +109,36 @@ Public key; listening TCP sockets and processes when permitted; prevent lockout.
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+With console recovery available, explain and test the safe sequence for restricting SSH access without lockout.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+Keep existing session, verify fresh key login and sudo, allow actual SSH source/port, sshd -t, reload, test new session, then close old session.
+</details>
+
+## Common misconception and corrective example
+
+If a key fails, check client identity selection, server authorized_keys ownership/modes and journal; do not disable host verification.
+
+## Retrieval quiz — answer before opening
+
+Host key vs user key? Timeout vs permission denied? Why check sshd -T?
+
+<details><summary>Answers with explanations</summary>
+
+Server identity vs client identity; network reachability vs authentication; effective config may differ from edited file.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with [lesson 3](./03-processes-services-logs.md) in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

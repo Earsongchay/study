@@ -4,6 +4,22 @@
 
 **Objective:** Understand metrics collection and build a basic monitoring system.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** Why is a Kubernetes Ready Pod not necessarily proof of external availability?
+
+<details><summary>Check recall</summary>
+
+The probe covers configured readiness, not every user-path dependency.
+</details>
+
+**Learn and predict (8–12 min):** Read the tutorial below in small sections. Predict each command's effect before running it.
+
+**Guided practice (10 min):** Scrape Node Exporter and query up, memory and CPU rate.
+
+**Independent practice (10 min):** Attempt the challenge below without copying; open solution only afterward.
+
 ## Tutorial
 
 Metrics numeric series, logs events, traces distributed request path. Prometheus scrapes targets; counters increase except reset, gauges vary. On disposable Ubuntu install packages.
@@ -35,3 +51,36 @@ Ensure scrape_configs includes job_name: node and static_configs targets: ['loca
 - Reproduce the example and compare the expected result above.
 - Diagnose the failure described above and record the fix.
 - Clean up dedicated resources; never expose credentials.
+
+
+## Independent challenge — transfer the skill
+
+Stop the disposable exporter, observe up=0, restart and prove scrape recovery.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+sudo systemctl stop prometheus-node-exporter; wait at least one scrape interval; query up{job="node"}; restart service and wait until 1. Check actual job label and target page.
+</details>
+
+## Common misconception and corrective example
+
+up=1 proves successful scrape, not application availability. Add HTTP health checks.
+
+## Retrieval quiz — answer before opening
+
+Counter vs gauge? What does up=0 prove? Why rate?
+
+<details><summary>Answers with explanations</summary>
+
+Cumulative except resets vs current value; scrape failure; per-second counter increase.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo independent challenge without notes.
+- [ ] Tomorrow: answer recall and quiz, retry missed steps.
+- [ ] In 3 days: repeat with a different lab input.
+- [ ] In 7 days: combine with the next lesson.
+- [ ] In 14 days: retest; target at least 80% and independent lab success.
+
+Record dates, scores, mistakes and next review in [progress log](PROGRESS.md).

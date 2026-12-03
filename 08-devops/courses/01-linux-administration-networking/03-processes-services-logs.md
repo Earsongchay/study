@@ -4,6 +4,22 @@
 
 **Objective:** Manage running processes and troubleshoot Linux services.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What is the difference between a program and a running process?
+
+<details><summary>Check recall</summary>
+
+A program is code; a process is an executing instance with a PID.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Start sleep 60 in background, inspect PID using $!, then send TERM. Inspect lab service status and logs.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## 1. Processes and signals
 A program is executable code; a process is a running instance with PID, memory and open files. A thread shares process resources. Linux schedules runnable tasks.
 ```bash
@@ -106,3 +122,36 @@ Boot vs immediate state; graceful cleanup; filesystem usage vs file/directory us
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+Stop only the lab nginx service; identify its state, restore it, and prove an HTTP response.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+systemctl status nginx; sudo journalctl -u nginx -n 20; sudo systemctl start nginx; curl -I localhost should return HTTP 200 if site is healthy.
+</details>
+
+## Common misconception and corrective example
+
+A service can be active while HTTP is broken; verify the user path with curl, not systemctl alone.
+
+## Retrieval quiz — answer before opening
+
+Start vs enable? Why prefer TERM? df vs du?
+
+<details><summary>Answers with explanations</summary>
+
+Now vs boot; graceful shutdown; filesystem capacity vs file/directory usage.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with [lesson 2](./02-users-groups-permissions.md) in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

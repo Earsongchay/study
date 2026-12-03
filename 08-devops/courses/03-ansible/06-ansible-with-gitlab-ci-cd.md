@@ -4,6 +4,22 @@
 
 **Objective:** Run configuration management and deployment from an automated pipeline.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** Why use a protected CI variable?
+
+<details><summary>Check recall</summary>
+
+Restrict exposure to appropriately protected refs.
+</details>
+
+**Learn and predict (8–12 min):** Read the tutorial below in small sections. Predict each command's effect before running it.
+
+**Guided practice (10 min):** Run validation, configure sandbox SSH variables and run manual deployment.
+
+**Independent practice (10 min):** Attempt the challenge below without copying; open solution only afterward.
+
 ## Tutorial
 
 CI validates then deploys to controlled inventory. Dedicated runner must reach host. Set protected file variables SSH_PRIVATE_KEY and SSH_KNOWN_HOSTS using verified host key, restricted account.
@@ -51,3 +67,36 @@ Protect default branch and pin tested dependencies. Push title change, run valid
 - Reproduce the example and compare the expected result above.
 - Diagnose the failure described above and record the fix.
 - Clean up dedicated resources; never expose credentials.
+
+
+## Independent challenge — transfer the skill
+
+A pipeline validates but deployment fails with host key verification; diagnose without turning it off.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+Compare verified known_hosts file, hostname/IP and runner path; confirm file variable installed with correct permissions. Update only after independent fingerprint verification.
+</details>
+
+## Common misconception and corrective example
+
+Laptop SSH success does not establish runner connectivity; test from the actual isolated runner.
+
+## Retrieval quiz — answer before opening
+
+Why manual deploy? Why pin dependencies? What is CI runner reachability?
+
+<details><summary>Answers with explanations</summary>
+
+Controlled approval; reproducibility; runner can connect to target over network.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo independent challenge without notes.
+- [ ] Tomorrow: answer recall and quiz, retry missed steps.
+- [ ] In 3 days: repeat with a different lab input or explain a budget-limited alternative.
+- [ ] In 7 days: combine with [lesson 5](./05-secrets-idempotency-reliability.md).
+- [ ] In 14 days: retest; target at least 80% and independent lab success.
+
+Record dates, scores, mistakes and next review in [progress log](PROGRESS.md).

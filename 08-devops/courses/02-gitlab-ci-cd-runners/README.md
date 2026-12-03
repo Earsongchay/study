@@ -9,3 +9,7 @@ Read the lessons in order. Use disposable labs, protect credentials, check cloud
 - [ ] [05-pipeline-artifacts-cache-variables](./05-pipeline-artifacts-cache-variables.md)
 - [ ] [06-docker-build-automated-deployment](./06-docker-build-automated-deployment.md)
 - [ ] [Capstone](07-capstone.md)
+
+## Mastery-based study
+
+Use [PROGRESS.md](PROGRESS.md) to record independent lab evidence and retrieval scores. Study one session at a time; review at 1, 3, 7 and 14 days. Repeat any missed objective before advancing. All teaching content is in Markdown; no videos or AI tutor needed.

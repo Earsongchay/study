@@ -4,6 +4,22 @@
 
 **Objective:** Host a website securely using Nginx and a domain name.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What happens after DNS returns an IP?
+
+<details><summary>Check recall</summary>
+
+Client connects over TCP, negotiates TLS for HTTPS, then sends HTTP request.
+</details>
+
+**Learn and predict (8–12 min):** Read the worked tutorial below in small sections. Before each command, say what it will change or return; execute and compare.
+
+**Guided practice (10 min):** Run nginx -t, test lab Host header, inspect access/error logs.
+
+**Independent practice (10 min):** Close the tutorial and try the challenge after it. Use the answer only after attempting.
+
 ## 1. Request path
 Browser -> DNS -> TCP -> TLS (HTTPS) -> HTTP -> Nginx -> static file or upstream app. Nginx selects server block by address/port and hostname. A reverse proxy hides backend topology and forwards requests.
 
@@ -94,3 +110,36 @@ Server forwards requests upstream; avoid invalid config; missing resource versus
 - [ ] I cleaned up lab resources and wrote my own notes.
 
 Official reference: https://documentation.ubuntu.com/server/
+
+
+## Independent challenge — transfer the skill
+
+Create a static /health response and deliberately stop only the lab upstream; prove health and upstream behavior differ.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+Add exact location = /health { return 200 'ok'; }, validate/reload; curl /health gives 200 while proxied / returns 502 when upstream is stopped; restart backend.
+</details>
+
+## Common misconception and corrective example
+
+If 502 occurs, curl upstream directly before editing proxy settings; inspect error log.
+
+## Retrieval quiz — answer before opening
+
+403 vs 404 vs 502? Why validate before reload? Why cannot .test get a public certificate?
+
+<details><summary>Answers with explanations</summary>
+
+Access denied, missing resource, bad upstream; avoid broken config; reserved local domain not publicly validated.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo the independent challenge without copying.
+- [ ] Tomorrow: answer recall and quiz from memory; retry any missed command.
+- [ ] In 3 days: reproduce the lab with a different name or input; explain what changed.
+- [ ] In 7 days: combine this skill with [lesson 5](./05-networking-dns.md) in one short task.
+- [ ] In 14 days: retest missed questions; aim for at least 80% and successful independent execution.
+
+Record date, score, mistake, corrected explanation and next review date in [progress log](./PROGRESS.md).

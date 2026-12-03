@@ -22,3 +22,7 @@ Official reference: https://documentation.ubuntu.com/server/
 ## Study routine
 
 Plan roughly 4–5 hours per objective including practice, plus capstone time. Read the tutorial, execute the lab, attempt exercises before opening solutions, and repeat any lesson you cannot reproduce. Record progress here only after demonstrating the skill.
+
+## Mastery-based study
+
+Use [PROGRESS.md](PROGRESS.md) to record independent lab evidence and retrieval scores. Study one session at a time; review at 1, 3, 7 and 14 days. Repeat any missed objective before advancing. All teaching content is in Markdown; no videos or AI tutor needed.

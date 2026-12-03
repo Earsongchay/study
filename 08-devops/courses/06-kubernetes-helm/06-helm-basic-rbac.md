@@ -4,6 +4,22 @@
 
 **Objective:** Package Kubernetes applications and control access to cluster resources.
 
+
+## Learning session — 25–40 minutes
+
+**Recall (2 min):** What is a namespace?
+
+<details><summary>Check recall</summary>
+
+Scope for many Kubernetes resources and policies.
+</details>
+
+**Learn and predict (8–12 min):** Read the tutorial below in small sections. Predict each command's effect before running it.
+
+**Guided practice (10 min):** Render chart, install, upgrade and rollback; create read-only service account.
+
+**Independent practice (10 min):** Attempt the challenge below without copying; open solution only afterward.
+
 ## Tutorial
 
 Helm chart packages templates, release is installed instance. RBAC grants verbs on resources through role/binding. Install Helm CLI.
@@ -42,3 +58,36 @@ Expect yes/no with authorized impersonation. Change replicaCount, upgrade, helm 
 - Reproduce the example and compare the expected result above.
 - Diagnose the failure described above and record the fix.
 - Clean up dedicated resources; never expose credentials.
+
+
+## Independent challenge — transfer the skill
+
+Allow service account to list pods and services but not secrets or delete pods.
+
+<details><summary>Worked solution and expected evidence</summary>
+
+Edit Role resources to pods/services and verbs get,list,watch. Use authorized kubectl auth can-i checks as service account; expect list pods/services yes, list secrets/delete pods no.
+</details>
+
+## Common misconception and corrective example
+
+Helm template reveals rendered output; inspect it before debugging cluster or deleting release.
+
+## Retrieval quiz — answer before opening
+
+Chart vs release? Role vs ClusterRole? RoleBinding scope?
+
+<details><summary>Answers with explanations</summary>
+
+Package vs installed instance; namespace vs cluster-defined permissions; namespace.
+</details>
+
+## Spaced practice
+
+- [ ] Today: redo independent challenge without notes.
+- [ ] Tomorrow: answer recall and quiz, retry missed steps.
+- [ ] In 3 days: repeat with a different lab input.
+- [ ] In 7 days: combine with [lesson 5](./05-reliability-resource-management.md).
+- [ ] In 14 days: retest; target at least 80% and independent lab success.
+
+Record dates, scores, mistakes and next review in [progress log](PROGRESS.md).
